@@ -747,6 +747,70 @@ main{grid-area:main;padding:18px 14px 0;gap:16px;max-width:1320px;width:100%}
     border-radius:18px;border-left:1px solid #1e3a5f;transform:none;box-shadow:var(--sh)}
   main{padding:22px 28px 0}
 }
+
+/* ===== Ringkas: 2 kolom rapi di semua ukuran ===== */
+main{gap:12px}
+.pg-h h2{font-size:22px}.pg-h p{font-size:12.5px}
+.adt{padding:12px;gap:9px;border-radius:16px}
+.adt-h h3{font-size:14px}
+.adt-pill{font-size:10px;padding:3px 8px}
+.adt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.adt-grid .adt{grid-template-rows:auto auto auto 1fr auto;align-content:stretch}
+.adt-prev,.adt-prev.big{aspect-ratio:16/10;border-radius:10px}
+.adt-spec{font-size:12px;gap:5px}
+.adt-spec li{flex-direction:column;gap:0}
+.adt-spec b{text-align:left}
+.adt .btn.s{width:100%;padding:9px 10px;font-size:12.5px}
+.adt-wide .btn.s{width:100%}
+.adx-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.adx-c{padding:10px;gap:8px;border-radius:12px}
+.adx-c>i{font-size:15px;width:18px}
+.adx-c b{font-size:13.5px}
+.adx-c p{font-size:11.5px;margin-top:2px}
+.adx-c.pv{padding:8px}
+.adx-foot{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.adx-foot .btn{padding:11px 8px;font-size:13px}
+.adt-note{font-size:12px;margin-bottom:0}
+/* dasbor */
+.dash-t{font-size:19px}
+.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.dcard{padding:12px;gap:8px;border-radius:16px}
+.dcard h3{font-size:14px}
+.kv{grid-template-columns:1fr;gap:0;font-size:12px}
+.kv b{font-size:12.5px}
+.dsum{grid-template-columns:1fr;gap:0}
+.dsum-ic{display:none}
+.dsum-n{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dsum-n div{background:#0d2038;border:1px solid var(--line);border-radius:12px;padding:10px}
+.dsum-n b{font-size:20px}
+.dsum-n small{font-size:11px}
+.ditems{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ditem{padding:8px;gap:5px;border-radius:14px}
+.ditem p{font-size:12px}
+.pill{font-size:11px;padding:4px 9px;white-space:normal}
+@media(min-width:760px){
+  .adx-cols{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .adt-spec li{flex-direction:row;justify-content:space-between;gap:10px}
+  .adt-spec b{text-align:right}
+  .kv{grid-template-columns:minmax(90px,36%) minmax(0,1fr);gap:8px;font-size:12.5px}
+  .dsum-ic{display:grid;width:64px;height:64px;font-size:26px}
+  .dsum{grid-template-columns:auto minmax(0,1fr);gap:12px}
+  .ditems{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+}
+@media(min-width:1000px){.dash-t{font-size:22px}.pg-h h2{font-size:24px}}
+
+header .brandmark{flex:1 1 0;min-width:0}
+header>div[style*="flex:none"]{flex:none}
+@media(max-width:759px){
+  header #out span{display:none}
+  header #out{padding:10px 12px;width:42px;height:42px;border-radius:13px}
+  .adt-grid .adt-h{flex-direction:column;align-items:flex-start;gap:4px}
+}
+
+.adt-grid .adt-prev.big{aspect-ratio:2/1;max-height:150px;width:100%}
+.adx-c.pv .adt-prev{aspect-ratio:2/1;max-height:84px}
+@media(min-width:760px){.adx-c{min-height:0}.adx-cols{align-items:start}}
+@media(min-width:760px){.adx-cols{align-items:stretch}}
 </style>
 </head>
 <body>
