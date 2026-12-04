@@ -811,6 +811,34 @@ header>div[style*="flex:none"]{flex:none}
 .adx-c.pv .adt-prev{aspect-ratio:2/1;max-height:84px}
 @media(min-width:760px){.adx-c{min-height:0}.adx-cols{align-items:start}}
 @media(min-width:760px){.adx-cols{align-items:stretch}}
+
+/* ===== Header rapi ===== */
+header{padding:0 16px;gap:0 12px;background:linear-gradient(180deg,#0a1c36,#081a31)}
+header .menu-btn{width:40px;height:40px;border-radius:12px;margin:0;flex:none}
+header .brandmark{display:flex;align-items:center;gap:10px;height:60px;flex:1 1 0;min-width:0}
+header .brandmark>span{width:36px;height:36px;border-radius:11px;font-size:16px;flex:none}
+header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-r{display:flex;align-items:center;gap:10px;flex:none;height:60px}
+.hd-r #out{height:40px;padding:0 14px;border-radius:12px;gap:8px;font-size:13px;box-shadow:none;background:transparent;border:1px solid #2a4f7c;color:var(--ink2)}
+.hd-r #out:hover{background:#12335a;color:#fff}
+.hd-r .avatar{width:40px;height:40px;font-size:13px;background:linear-gradient(135deg,#1e4a80,#0f2a48);border:1.5px solid #38bdf8}
+.bc{height:42px;margin:0 -16px;width:calc(100% + 32px);padding:0 16px;background:#0d2745;border-top:1px solid #1b3a60;box-sizing:border-box}
+.flags{gap:4px}
+.flag{width:28px;height:28px;font-size:15px;background:transparent}
+.flag:hover{background:#12335a}
+.flag.on{background:#12335a;border-color:#38bdf8}
+@media(max-width:759px){
+  .hd-r #out{width:40px;padding:0;justify-content:center}
+  .flags{max-width:60%}
+}
+@media(min-width:1000px){
+  header{padding:0 28px}
+  header .brandmark{height:64px}.hd-r{height:64px}
+  header .dxname{font-size:23px}
+  header .brandmark>span{width:40px;height:40px;font-size:18px}
+  .bc{margin:0 -28px;width:calc(100% + 56px);padding:0 28px}
+  #app>nav{top:122px;max-height:calc(100vh - 142px)}
+}
 </style>
 </head>
 <body>
@@ -910,7 +938,7 @@ header>div[style*="flex:none"]{flex:none}
   <header>
     <button class="icon-btn menu-btn" id="menubtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
     <div class="brandmark"><span><i class="fa-solid fa-warehouse"></i></span><div id="ttl">Beranda</div><b class="dxname">Bifetindo <em>WMS</em></b></div>
-    <div style="display:flex;gap:8px;align-items:center;flex:none">
+    <div class="hd-r">
       <button class="lang-btn" id="langbtn2" aria-label="Language">
         <i class="fa-solid fa-globe"></i><span id="langcur2">ID</span>
       </button>
