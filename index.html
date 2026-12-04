@@ -894,6 +894,11 @@ header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;t
   .dsumc .dsum-n b{font-size:22px}
 }
 @media(min-width:760px){.dsumc{grid-template-rows:auto 1fr;align-content:stretch}.dsumc .dsum{height:auto}}
+.pcard[data-pv]{cursor:pointer;transition:transform .15s,border-color .15s}
+.pcard[data-pv]:hover{transform:translateY(-2px);border-color:#2f5a8a}
+.pv-price{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;letter-spacing:-.03em;color:#60a5fa}
+.pv-note{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:flex-start}
+.btn:disabled{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1440,6 +1445,31 @@ function mvCsv(){
  const rows=[['Tanggal','Jenis','Barang','Jumlah','Catatan']].concat((S.moves||[]).slice().sort((a,b)=>b.at-a.at).map(m=>[new Date(m.at).toLocaleDateString('en-CA'),m.t=='in'?'Masuk':'Keluar',m.n,m.q,m.note||'']));
  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='laporan-stok.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+const waNum=x=>{let n=String(x||'').replace(/\D/g,'');if(!n)return '';if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;return n.length>=9&&n.length<=15?n:''};
+function pvWa(i){return waNum(i.wa)||(i.owner===uid?waNum((S.prof||{}).kontak):'')}
+function pvOpen(id){
+  const i=S.market.find(m=>m.id===id);if(!i)return;
+  const own=i.owner===uid,wa=pvWa(i),jasa=i.c==='Jasa',ready=i.c==='Ready Stock',stock=+i.s||0,out=ready&&stock<=0;
+  const seller=esc(i.ownerName||'');
+  const body=own
+   ?`<div class="card pv-note">${ic('circle-info')} ${t('pv.own')}</div>${(!i.wa&&waNum((S.prof||{}).kontak))?`<button class="btn g" data-act="pvsetwa" data-id="${esc(i.id)}">${ic('phone')}${t('pv.usepro')}</button>`:''}`
+   :(!wa?`<div class="card pv-note">${ic('circle-info')} ${t('pv.nowa')}</div>`
+    :`${jasa?'':`<div><label>${t('pv.qty')}</label><input type="number" id="pvq" value="1" min="1" ${ready&&stock>0?`max="${stock}"`:''} inputmode="numeric"></div>`}
+      <button class="btn" data-act="pvbuy" data-id="${esc(i.id)}" ${out?'disabled':''}>${ic('cart-shopping')}${out?t('mv.zero'):t('pv.buy')}</button>
+      <button class="btn g" data-act="pvwa" data-id="${esc(i.id)}"><i class="fa-brands fa-whatsapp"></i>${t('pv.contact')}</button>`);
+  sheet(`${imgOk(i.img)?`<img src="${esc(cldImg(i.img,800))}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px">`:''}
+  <div><h2 style="margin:0 0 6px">${esc(i.n)}</h2><span class="tag">${esc(CATN(i.c))}</span></div>
+  <div class="pv-price">${rp(i.p)}</div>
+  <div class="mut">${ic('store')} ${seller}${jasa?'':' · '+t('stock',stock)}</div>
+  ${body}
+  <button class="btn g" data-act="close">${t('pv.close')}</button>`)}
+function pvSend(id,buy){
+  const i=S.market.find(m=>m.id===id);if(!i)return;const wa=pvWa(i);if(!wa)return toast(t('pv.nowa'));
+  let q=1;const e=document.getElementById('pvq');
+  if(buy&&e){q=Math.max(1,Math.floor(+e.value)||1);if(i.c==='Ready Stock'&&q>(+i.s||0))return toast(t('mv.over'))}
+  const msg=buy?t('pv.msgb',i.ownerName||'',q,i.n,rp(i.p)):t('pv.msgc',i.ownerName||'',i.n,rp(i.p));
+  window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(msg),'_blank','noopener')}
 /* ======================= VIEWS ======================= */
 const V={
  laporan(){return rptView()},
@@ -1538,7 +1568,7 @@ set(){const f=S.prof;const I=(id,l,ty)=>`<div class="fld"><label>${l}</label><in
  <div class="card"><h3>${ic('rectangle-ad')} ${t('set.ads')}</h3>${[['pasar','set.t1'],['wa','f.wa'],['hub','set.t3']].map(([k,l])=>`<div class="row fld"><span>${t(l)}</span><label class="tg"><input type="checkbox" data-tg="${k}" ${f['t_'+k]?'checked':''}><b></b></label></div>`).join('')}</div>
  <button class="btn" data-act="saveprof">${ic('floppy-disk')}${t('set.save')}</button>`}
 };
-function itemCard(i,own){return `<div class="card pcard">${imgOk(i.img)?`<img class="pimg" src="${esc(cldImg(i.img,400))}" alt="" loading="lazy">`:''}<div class="pname">${esc(i.n)}</div><span class="tag">${esc(CATN(i.c))}</span><div class="mut">${ic('store')} ${esc(i.ownerName||'')}</div><div class="pprice">${rp(i.p)}</div><div class="mut">${t('stock',i.s)}</div>${own?`<button class="btn g s" style="margin-top:6px;width:100%" data-del="item" data-id="${i.id}">${ic('trash')}${t('delete')}</button>`:''}</div>`}
+function itemCard(i,own){return `<div class="card pcard" data-pv="${esc(i.id)}" role="button" tabindex="0">${imgOk(i.img)?`<img class="pimg" src="${esc(cldImg(i.img,400))}" alt="" loading="lazy">`:''}<div class="pname">${esc(i.n)}</div><span class="tag">${esc(CATN(i.c))}</span><div class="mut">${ic('store')} ${esc(i.ownerName||'')}</div><div class="pprice">${rp(i.p)}</div><div class="mut">${t('stock',i.s)}</div>${own?`<button class="btn g s" style="margin-top:6px;width:100%" data-del="item" data-id="${i.id}">${ic('trash')}${t('delete')}</button>`:''}</div>`}
 
 /* ======================= PETA GUDANG ======================= */
 let HM=null,HMEl=null,HMK={},HMSIG='',PM=null,PMK=null,WHID='';
@@ -1720,6 +1750,19 @@ addT('mv.noitem','Tambahkan barang dulu di Pasar sebelum mencatat pergerakan.','
 addT('mv.csv','Unduh CSV','Download CSV');addT('mv.saved','Pergerakan tercatat','Movement recorded');
 addT('mv.stock','stok','stock');
 addT('mv.empty','Belum ada riwayat. Catat barang masuk atau keluar pertama kamu.','No history yet. Record your first stock in or out.');
+
+addT('pv.contact','Hubungi via WhatsApp','Contact via WhatsApp');
+addT('pv.buy','Beli via WhatsApp','Buy via WhatsApp');
+addT('pv.qty','Jumlah','Quantity');
+addT('pv.nowa','Penjual belum mencantumkan nomor WhatsApp.','The seller has not added a WhatsApp number.');
+addT('pv.own','Ini produk milikmu. Pembeli akan menghubungimu lewat WhatsApp.','This is your product. Buyers will contact you via WhatsApp.');
+addT('pv.fwa','Nomor WhatsApp untuk pembeli','WhatsApp number for buyers');
+addT('pv.close','Tutup','Close');
+addT('pv.usepro','Pakai nomor dari profil','Use number from profile');
+addT('pv.saved','Nomor WhatsApp disimpan','WhatsApp number saved');
+addT('pv.nopro','Isi nomor kontak di Pengaturan dulu.','Add a contact number in Settings first.');
+addT('pv.msgc','Halo {0}, saya tertarik dengan produk "{1}" ({2}) di Bifetindo WMS. Apakah masih tersedia?','Hello {0}, I am interested in "{1}" ({2}) on Bifetindo WMS. Is it still available?');
+addT('pv.msgb','Halo {0}, saya ingin membeli {1} unit "{2}" ({3}) lewat Bifetindo WMS. Mohon info total dan cara pembayarannya.','Hello {0}, I would like to buy {1} unit(s) of "{2}" ({3}) via Bifetindo WMS. Please share the total and payment details.');
 addT('adt.std','Iklan biasa','Standard ad');
 addT('adt.gold','Iklan khusus: emas','Featured ad: gold');
 addT('adt.glass','Iklan khusus: kaca transparan','Featured ad: clear glass');
@@ -1860,6 +1903,7 @@ function itemForm(){PIMG='';sheet(`<h2>${t('m.add')}</h2>
   <div class="g2"><div><label>${t('nav.wms')}</label><select id="fw">${whOpts()}</select></div><div><label>${t('st.racks')}</label><select id="fr">${rackOpts('auto')}</select></div></div>
   <div id="fnw" class="g2 hide"><div><label>${t('wh.fname')}</label><input type="text" id="fnn" maxlength="40" placeholder="Gudang Pusat" autocapitalize="words" spellcheck="false"></div><div><label>${t('wh.fracks')}</label><input type="number" id="fnr" value="2" min="1" max="30" inputmode="numeric"></div></div>
  </div>
+ <div><label>${t('pv.fwa')}</label><input type="tel" id="fwa" inputmode="tel" placeholder="08xxxxxxxxxx" value="${esc((S.prof||{}).kontak||'')}"></div>
  <div><label>${t('pm.pimg')}</label><input type="file" id="pimg" accept="image/*"><div id="pprev" style="margin-top:8px"></div></div>
  <button class="btn" data-act="saveitem">${ic('check')}${t('f.save')}</button><button class="btn g" data-act="close">${t('f.cancel')}</button>`);
  if(!S.wh.length){$('#fw').value='new'}fwSync()}
@@ -2078,6 +2122,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('[data-copy]')){navigator.clipboard&&navigator.clipboard.writeText(x.dataset.copy).then(()=>toast(t('t.copied')));return}
+ if((x=q('[data-pv]'))&&!q('button,a')){pvOpen(x.dataset.pv);return}
  if(x=q('[data-rf]')){RF=x.dataset.rf;render();return}
  if(x=q('[data-lang]')){setLang(x.dataset.lang);closeSheet();return}
  if(q('[data-lang-sheet]'))return langSheet();
@@ -2099,9 +2144,9 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('[data-act]')){const a=x.dataset.act,v=id=>($('#'+id)||{}).value;
   if(a=='close')return closeSheet();
   if(a=='newitem')return itemForm();
-  if(a=='newmove')return moveForm(x.dataset.type);if(a=='savemove')return saveMove(x.dataset.type);if(a=='mvcsv')return mvCsv();if(a=='newad')return adForm(x.dataset.type);if(a=='adprev')return adPrev();
+  if(a=='pvbuy')return pvSend(x.dataset.id,true);if(a=='pvwa')return pvSend(x.dataset.id,false);if(a=='pvsetwa'){const n=waNum((S.prof||{}).kontak);if(!n)return toast(t('pv.nopro'));db.collection('items').doc(x.dataset.id).update({wa:n}).then(()=>{toast(t('pv.saved'));closeSheet()}).catch(fe);return}if(a=='newmove')return moveForm(x.dataset.type);if(a=='savemove')return saveMove(x.dataset.type);if(a=='mvcsv')return mvCsv();if(a=='newad')return adForm(x.dataset.type);if(a=='adprev')return adPrev();
   if(a=='saveitem'){if(UPL)return toast(t('cl.wait'));if(!v('f1')||!(+v('f2')>0))return toast(t('t.fillnp'));if(S.items.length>=P().list)return toast(t('t.limitp'));
-   const nit={n:v('f1'),p:+v('f2'),s:+v('f3')||0,c:v('f4'),owner:uid,ownerName:user,at:Date.now(),img:PIMG||''};
+   const nit={n:v('f1'),p:+v('f2'),s:+v('f3')||0,c:v('f4'),owner:uid,ownerName:user,at:Date.now(),img:PIMG||'',wa:waNum(v('fwa')||(S.prof||{}).kontak||'')};
    const opt={wid:v('fw')||'auto',rack:+(v('fr')||-1),berat:+v('fb')>0?+v('fb'):1,nn:(v('fnn')||'').trim(),nr:Math.min(30,Math.max(1,Math.round(+v('fnr')||2)))};
    db.collection('items').add(nit).then(ref=>toWH(ref.id,nit,opt)).catch(fe);closeSheet();return}
   if(a=='savead'){
