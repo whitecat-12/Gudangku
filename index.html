@@ -839,6 +839,61 @@ header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;t
   .bc{margin:0 -28px;width:calc(100% + 56px);padding:0 28px}
   #app>nav{top:122px;max-height:calc(100vh - 142px)}
 }
+
+/* ===== Laporan ===== */
+.pg-act{display:flex;gap:8px;flex-wrap:wrap}
+.rp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rp-t{background:var(--paper);padding:12px 14px;display:grid;gap:2px;min-width:0}
+.rp-t b{font-family:"Space Grotesk",sans-serif;font-size:20px;letter-spacing:-.03em;line-height:1.2;word-break:break-word}
+.rp-t small{font-size:12px;color:var(--mut)}
+.rp-chart,.rp-hist{display:grid;gap:10px;padding:14px;border-radius:16px}
+.rp-chart h3,.rp-hist h3{margin:0;font-size:15px}
+.rp-leg{display:flex;gap:16px;font-size:12.5px;color:var(--ink2)}
+.rp-leg span{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.bin,.dot.bin{fill:#3b82f6;background:#3b82f6}.bout,.dot.bout{fill:#f97316;background:#f97316}
+.rp-svgw{position:relative}
+.rp-svgw svg{width:100%;height:auto;display:block}
+.rp-svgw .gl{stroke:#1e3a5f;stroke-width:1}
+.rp-svgw .ax{fill:var(--mut);font-size:10px}
+.rp-none{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mut);pointer-events:none}
+.rp-hh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mv-list{display:grid}
+.mv-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 2px;border-top:1px solid var(--line)}
+.mv-row:first-child{border-top:0}
+.mv-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.mv-ic.in{background:#0a3a2c;color:#6ee7b7}.mv-ic.out{background:#3b230d;color:#fdba74}
+.mv-m{min-width:0}.mv-m b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-m small{color:var(--mut);font-size:12px}
+.mv-q{font-size:15px}.mv-q.in{color:#6ee7b7}.mv-q.out{color:#fdba74}
+@media(min-width:760px){.rp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rp-two{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}
+.rp-svgw{max-width:620px}
+@media(min-width:1000px){.rp-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== Dasbor: profil & ringkasan ringkas (pas, tidak panjang) ===== */
+.dash-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+.dprof{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;align-content:start}
+.dprof h3,.dsumc h3{grid-column:1/-1;margin:0}
+.dprof .kv{grid-template-columns:1fr;gap:1px;font-size:11px;min-width:0}
+.dprof .kv span{font-size:11px}
+.dprof .kv b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dprof .btn{align-self:end;justify-self:start;padding:8px 12px;font-size:12px;width:auto}
+.dsumc{align-content:start}
+.dsumc .dsum{grid-template-columns:1fr}
+.dsumc .dsum-ic{display:none}
+.dsumc .dsum-n{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dsumc .dsum-n div{padding:8px 10px}
+.dsumc .dsum-n b{font-size:18px}
+.dsumc .dsum-n small{font-size:10.5px;line-height:1.25}
+@media(min-width:760px){
+  .dash-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch}
+  .dsumc .dsum{height:100%}
+  .dsumc .dsum-n{grid-template-columns:repeat(2,minmax(0,1fr));height:100%;align-content:stretch}
+  .dsumc .dsum-n div{display:flex;flex-direction:column;justify-content:center}
+  .dsumc .dsum-n b{font-size:22px}
+}
+@media(min-width:760px){.dsumc{grid-template-rows:auto 1fr;align-content:stretch}.dsumc .dsum{height:auto}}
 </style>
 </head>
 <body>
@@ -937,7 +992,7 @@ header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;t
 <div id="app" class="hide">
   <header>
     <button class="icon-btn menu-btn" id="menubtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-    <div class="brandmark"><span><i class="fa-solid fa-warehouse"></i></span><div id="ttl">Beranda</div><b class="dxname">Bifetindo <em>WMS</em></b></div>
+    <div class="brandmark"><div id="ttl">Beranda</div><b class="dxname">Bifetindo <em>WMS</em></b></div>
     <div class="hd-r">
       <button class="lang-btn" id="langbtn2" aria-label="Language">
         <i class="fa-solid fa-globe"></i><span id="langcur2">ID</span>
@@ -1279,7 +1334,7 @@ const cldOn=()=>!/^ISI/.test(CLD.cloud)&&!/^ISI/.test(CLD.preset);
 const imgOk=u=>typeof u==='string'&&(/^data:image\/(jpeg|png|webp);base64,/.test(u)||(cldOn()&&u.indexOf('https://res.cloudinary.com/'+CLD.cloud+'/')===0)||(!cldOn()&&/^https:\/\/res\.cloudinary\.com\//.test(u)));
 const cldImg=(u,w)=>/^https:\/\/res\.cloudinary\.com\/.+\/image\/upload\//.test(u)?u.replace('/image/upload/','/image/upload/f_auto,q_auto,w_'+(w||800)+',c_limit/'):u;
 const auth=READY?firebase.auth():null,db=READY?firebase.firestore():null;
-const EMPTY=()=>({plan:'free',exp:0,items:[],market:[],ads:[],sponsor:[],auc:[],tx:[],pend:[],users:[],wh:[],prof:{}});
+const EMPTY=()=>({plan:'free',exp:0,items:[],market:[],ads:[],sponsor:[],auc:[],tx:[],pend:[],users:[],wh:[],moves:[],prof:{}});
 let S=EMPTY(),uid='',unsub=[],user='',tab='home',pasarTab='jelajah',cycle='m',pick='QRIS';
 const fe=e=>toast(e.code=='permission-denied'?t('e.denied'):(e.message||t('e.generic')));
 const plan=()=>(S.plan!=='free'&&S.exp>Date.now())?S.plan:'free';
@@ -1289,7 +1344,7 @@ const adsOn=()=>S.ads.filter(a=>a.end>Date.now()).length;
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 const empty=(i,m,b)=>'<div class="empty">'+ic(i)+'<div>'+m+'</div>'+(b||'')+'</div>';
 const lock=k=>'<div class="card">'+empty('lock',t(k),'<button class="btn" data-go="langganan">'+ic('crown')+t('view.plans')+'</button>')+'</div>';
-const T={admin:'adm.title',lelang:'nav.auction',home:'nav.home',pasar:'nav.market',iklan:'nav.ads',langganan:'nav.plans',set:'nav.settings'};
+const T={admin:'adm.title',lelang:'nav.auction',home:'nav.home',laporan:'nav.report',pasar:'nav.market',iklan:'nav.ads',langganan:'nav.plans',set:'nav.settings'};
 const NAV=[['home','house','nav.home'],['wms','warehouse','nav.wms'],['pasar','store','nav.market'],['langganan','crown','nav.plans']];
 const WMS_URL='wms3d.html';
 const CATN=c=>({"Ready Stock":t("f.ready"),"Pre-Order":t("f.po"),"Jasa":t("f.svc")}[c]||c);
@@ -1323,8 +1378,71 @@ function adTypes(){
 }
 function adPrev(){const on=S.ads.filter(a=>a.end>Date.now());
  sheet(`<h2>${t('adx.prev')}</h2>`+(on.length?on.map(a=>`<div class="card">${imgOk(a.img)?`<img src="${esc(cldImg(a.img,800))}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:''}<b>${esc(a.t)}</b><div class="mut">${esc(a.d||'')}</div></div>`).join(''):`<div class="card">${empty('bullhorn',t('ad.none'))}</div>`)+`<button class="btn g" data-act="close">${t('f.cancel')}</button>`)}
+
+let RF='all';
+function mvMonthKey(ts){const d=new Date(ts);return d.getFullYear()*12+d.getMonth()}
+function mvChart(){
+  const mv=S.moves||[],now=new Date(),base=now.getFullYear()*12+now.getMonth(),ms=[];
+  for(let k=5;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);ms.push({key:base-k,lb:d.toLocaleDateString(lang,{month:'short'}),i:0,o:0})}
+  mv.forEach(m=>{const r=ms.find(x=>x.key===mvMonthKey(m.at));if(r)r[m.t=='in'?'i':'o']+=(+m.q||0)});
+  const any=ms.some(r=>r.i||r.o),mx=Math.max(1,...ms.map(r=>Math.max(r.i,r.o)));
+  const W=340,H=176,pl=34,pb=22,pt=10,cw=(W-pl)/6,ch=H-pb-pt,y=v=>pt+ch-(v/mx)*ch;
+  let g='';
+  [0,.5,1].forEach(f=>{const yy=y(mx*f);g+=`<line x1="${pl}" x2="${W}" y1="${yy}" y2="${yy}" class="gl"/><text x="${pl-6}" y="${yy+3}" text-anchor="end" class="ax">${Math.round(mx*f).toLocaleString('id-ID')}</text>`});
+  ms.forEach((r,n)=>{const x0=pl+n*cw+cw/2;
+    [[r.i,'bin',-9],[r.o,'bout',1]].forEach(([val,cls,dx])=>{if(val>0){const hh=Math.max(2,(val/mx)*ch);g+=`<rect x="${x0+dx-1}" y="${pt+ch-hh}" width="10" height="${hh}" rx="3" class="${cls}"/>`}});
+    g+=`<text x="${x0}" y="${H-6}" text-anchor="middle" class="ax">${r.lb}</text>`});
+  return `<div class="card rp-chart"><h3>${t('mv.chart')}</h3>
+   <div class="rp-leg"><span><i class="dot bin"></i>${t('mv.in')}</span><span><i class="dot bout"></i>${t('mv.out')}</span></div>
+   <div class="rp-svgw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('mv.chart')}">${g}</svg>${any?'':`<div class="rp-none">${t('mv.none')}</div>`}</div></div>`;
+}
+function rptView(){
+  const it=S.items.filter(i=>i.c!=='Jasa'),mv=(S.moves||[]),mk=mvMonthKey(Date.now());
+  const val=it.reduce((n,i)=>n+(+i.p||0)*(+i.s||0),0);
+  const low=it.filter(i=>(+i.s||0)>0&&(+i.s||0)<=5).length,zero=it.filter(i=>!(+i.s>0)).length;
+  const sum=ty=>mv.filter(m=>m.t==ty&&mvMonthKey(m.at)===mk).reduce((n,m)=>n+(+m.q||0),0);
+  const tile=(b,l)=>`<div class="rp-t"><b>${b}</b><small>${l}</small></div>`;
+  const list=mv.filter(m=>RF=='all'||m.t==RF).slice().sort((a,b)=>b.at-a.at).slice(0,60);
+  const row=m=>`<div class="mv-row"><span class="mv-ic ${m.t}">${ic(m.t=='in'?'arrow-down':'arrow-up')}</span>
+    <div class="mv-m"><b>${esc(m.n)}</b><small>${new Date(m.at).toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'})}${m.note?' · '+esc(m.note):''}</small></div>
+    <b class="mv-q ${m.t}">${m.t=='in'?'+':'−'}${Number(m.q).toLocaleString('id-ID')}</b></div>`;
+  return `<div class="pg-h"><div><h2>${t('nav.report')}</h2><p>${t('mv.sub')}</p></div>
+    <div class="pg-act"><button class="btn s" data-act="newmove" data-type="in">${ic('arrow-down')}${t('mv.in')}</button><button class="btn g s" data-act="newmove" data-type="out">${ic('arrow-up')}${t('mv.out')}</button></div></div>
+  <div class="rp-grid">${tile(rp(val),t('mv.val'))}${tile(low,t('mv.low'))}${tile(S.items.length,t('mv.kinds'))}${tile(zero,t('mv.zero'))}${tile(sum('in').toLocaleString('id-ID'),t('mv.inm'))}${tile(sum('out').toLocaleString('id-ID'),t('mv.outm'))}</div>
+  <div class="rp-two">${mvChart()}
+  <div class="card rp-hist"><div class="rp-hh"><h3>${t('mv.hist')}</h3>${mv.length?`<button class="btn g s" data-act="mvcsv">${ic('download')}${t('mv.csv')}</button>`:''}</div>
+   <div class="seg"><button data-rf="all" class="${RF=='all'?'on':''}">${t('mv.all')}</button><button data-rf="in" class="${RF=='in'?'on':''}">${t('mv.in')}</button><button data-rf="out" class="${RF=='out'?'on':''}">${t('mv.out')}</button></div>
+   ${list.length?`<div class="mv-list">${list.map(row).join('')}</div>`:empty('clock-rotate-left',t('mv.empty'))}</div></div>`;
+}
+function moveForm(type){const L=S.items.filter(i=>i.c!=='Jasa');
+ if(!L.length)return toast(t('mv.noitem'));
+ sheet(`<h2>${t(type=='in'?'mv.in':'mv.out')}</h2>
+ <div><label>${t('mv.item')}</label><select id="mvi">${L.map(i=>`<option value="${esc(i.id)}">${esc(i.n)} · ${t('mv.stock')} ${Number(i.s||0).toLocaleString('id-ID')}</option>`).join('')}</select></div>
+ <div class="g2"><div><label>${t('mv.qty')}</label><input type="number" id="mvq" inputmode="numeric" min="1"></div><div><label>${t('mv.date')}</label><input type="date" id="mvd" value="${new Date().toLocaleDateString('en-CA')}"></div></div>
+ <div><label>${t('mv.note')}</label><input type="text" id="mvn" maxlength="60" autocapitalize="sentences" spellcheck="false"></div>
+ <button class="btn" data-act="savemove" data-type="${type}">${ic('check')}${t('f.save')}</button><button class="btn g" data-act="close">${t('f.cancel')}</button>`)}
+async function saveMove(type){
+ const v=id=>{const e=document.getElementById(id);return e?e.value:''};
+ const it=S.items.find(i=>i.id===v('mvi')),q=Math.floor(+v('mvq'));
+ if(!it||!(q>0))return toast(t('mv.fill'));
+ const cur=+it.s||0,ns=type=='in'?cur+q:cur-q;
+ if(ns<0)return toast(t('mv.over'));
+ const at=v('mvd')?new Date(v('mvd')+'T12:00:00').getTime():Date.now();
+ const mv={i:it.id,n:String(it.n).slice(0,40),t:type,q,at:isNaN(at)?Date.now():at,p:+it.p||0,note:(v('mvn')||'').trim().slice(0,60)};
+ try{
+  await db.collection('items').doc(it.id).update({s:ns});
+  const arr=[mv].concat(S.moves||[]).sort((a,b)=>b.at-a.at).slice(0,400);
+  await db.doc('users/'+uid).set({moves:arr},{merge:true});
+  S.moves=arr;it.s=ns;toast(t('mv.saved'));closeSheet();ui();
+ }catch(e){fe(e)}}
+function mvCsv(){
+ const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+ const rows=[['Tanggal','Jenis','Barang','Jumlah','Catatan']].concat((S.moves||[]).slice().sort((a,b)=>b.at-a.at).map(m=>[new Date(m.at).toLocaleDateString('en-CA'),m.t=='in'?'Masuk':'Keluar',m.n,m.q,m.note||'']));
+ const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='laporan-stok.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 /* ======================= VIEWS ======================= */
 const V={
+ laporan(){return rptView()},
 home(){
   const p=plan(),pn=pname(p),f=S.prof||{};
   const name=esc(f.nama||user||t('user'));
@@ -1343,13 +1461,13 @@ home(){
   return `
   <h2 class="dash-t">${t('dash.title')}: <span>${name}</span></h2>
   <div class="dash-grid">
-    <div class="dcard"><h3>${t('dash.profile')}</h3>
+    <div class="dcard dprof"><h3>${t('dash.profile')}</h3>
       ${kv(t('set.name'),f.nama||user)}${kv(t('set.field'),f.bidang)}${kv(t('set.addr'),f.alamat)}
       ${kv(t('dash.since'),since)}${kv(t('set.contact'),f.kontak)}${kv(t('email'),mail)}
       <div class="kv"><span>${t('dash.status')}</span><b>${esc(pn)} · ${t('dash.active')}</b></div>
-      ${p=='free'?`<button class="btn g s" style="width:fit-content" data-go="langganan">${ic('crown')}${t('dash.upgrade')}</button>`:''}
+      ${p=='free'?`<button class="btn g s" data-go="langganan">${ic('crown')}${t('dash.upgrade')}</button>`:''}
     </div>
-    <div class="dcard"><h3>${t('dash.sum')}</h3>
+    <div class="dcard dsumc"><h3>${t('dash.sum')}</h3>
       <div class="dsum"><div class="dsum-ic">${ic('warehouse')}</div>
         <div class="dsum-n">
           <div><b>${S.wh.length}</b><small>${t('dash.wh')}</small></div>
@@ -1536,7 +1654,7 @@ function admUsersView(){
 
 
 function navHTML(){
-  const it=[['home','house','nav.home',1],['wms','warehouse','nav.wms',1],['pasar','store','nav.market',1],['iklan','bullhorn','nav.ads',0],['lelang','gavel','nav.auction',0],['langganan','crown','nav.plans',1]];
+  const it=[['home','house','nav.home',1],['wms','warehouse','nav.wms',1],['pasar','store','nav.market',1],['laporan','chart-column','nav.report',1],['iklan','bullhorn','nav.ads',0],['lelang','gavel','nav.auction',0],['langganan','crown','nav.plans',1]];
   const it2=[['set','gear','nav.settings',0]];if(isAdmin())it2.push(['admin','user-shield','adm.title',0]);
   const b=([k,i,l,m])=>`<button class="${k==tab?'on':''}" ${k=='wms'?'data-open="1"':'data-go="'+k+'"'}>${ic(i)}${t(l)}</button>`;
   const ini=(user||'AD').split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
@@ -1584,6 +1702,24 @@ addT('adx.s1','Menampilkan banner kecil standar','Shows a small standard banner'
 addT('adx.s2','Ditampilkan di bagian bawah halaman','Shown at the bottom of the page');
 addT('adx.prev','Pratinjau iklan','Preview ads');addT('adx.manage','Kelola paket iklan','Manage ad plan');
 addT('adx.hint','Iklan khusus mendapat prioritas tayang lebih tinggi dan jangkauan lebih luas. Biaya ditagih per hari.','Featured ads get higher priority and wider reach. Billed per day.');
+
+addT('nav.report','Laporan','Report');
+addT('mv.sub','Pantau barang masuk dan keluar serta nilai persediaanmu.','Track stock in and out and your inventory value.');
+addT('mv.in','Barang masuk','Stock in');addT('mv.out','Barang keluar','Stock out');
+addT('mv.val','Nilai persediaan','Inventory value');addT('mv.low','Stok menipis (≤5)','Low stock (≤5)');
+addT('mv.kinds','Jenis barang','Products');addT('mv.zero','Stok habis','Out of stock');
+addT('mv.inm','Masuk bulan ini','In this month');addT('mv.outm','Keluar bulan ini','Out this month');
+addT('mv.chart','Masuk & keluar 6 bulan terakhir','Stock in & out, last 6 months');
+addT('mv.none','Belum ada pergerakan','No movement yet');
+addT('mv.hist','Riwayat pergerakan','Movement history');addT('mv.all','Semua','All');
+addT('mv.item','Barang','Product');addT('mv.qty','Jumlah','Quantity');addT('mv.date','Tanggal','Date');
+addT('mv.note','Catatan (opsional)','Note (optional)');
+addT('mv.over','Jumlah melebihi stok tersedia','Quantity exceeds available stock');
+addT('mv.fill','Pilih barang dan isi jumlah','Choose a product and enter a quantity');
+addT('mv.noitem','Tambahkan barang dulu di Pasar sebelum mencatat pergerakan.','Add a product in Market before recording movements.');
+addT('mv.csv','Unduh CSV','Download CSV');addT('mv.saved','Pergerakan tercatat','Movement recorded');
+addT('mv.stock','stok','stock');
+addT('mv.empty','Belum ada riwayat. Catat barang masuk atau keluar pertama kamu.','No history yet. Record your first stock in or out.');
 addT('adt.std','Iklan biasa','Standard ad');
 addT('adt.gold','Iklan khusus: emas','Featured ad: gold');
 addT('adt.glass','Iklan khusus: kaca transparan','Featured ad: clear glass');
@@ -1832,7 +1968,7 @@ function calcAdm(){const n=!!(ROLEADM||DOCADM);if(n===ADM)return;ADM=n;if(admOff
  else{S.pend=[];S.users=[]}
  if(!$('#app').classList.contains('hide')&&tab!='set'&&$('#sheet').classList.contains('hide'))render()}
 function sync(u){uid=u.uid;mail=(u.email||'').toLowerCase();user=u.displayName||nm(u.email||'');const ur=db.doc('users/'+uid);
- unsub=[ur.onSnapshot(d=>{if(!d.exists)ur.set({name:user,email:mail,plan:'free',exp:0,prof:{},lang,at:Date.now()}).catch(fe);const x=d.data()||{};if(d.exists&&mail&&x.email!==mail)ur.set({email:mail},{merge:true}).catch(()=>{});ROLEADM=(x.role==='admin');calcAdm();S.plan=x.plan||'free';S.since=x.at||0;S.exp=x.exp||0;S.prof=x.prof||{};ui()},fe),
+ unsub=[ur.onSnapshot(d=>{if(!d.exists)ur.set({name:user,email:mail,plan:'free',exp:0,prof:{},lang,at:Date.now()}).catch(fe);const x=d.data()||{};if(d.exists&&mail&&x.email!==mail)ur.set({email:mail},{merge:true}).catch(()=>{});ROLEADM=(x.role==='admin');calcAdm();S.plan=x.plan||'free';S.since=x.at||0;S.moves=Array.isArray(x.moves)?x.moves:[];S.exp=x.exp||0;S.prof=x.prof||{};ui()},fe),
  db.collection('payments').where('uid','==',uid).onSnapshot(q=>{S.tx=ids(q).sort((a,b)=>a.at-b.at);ui()},fe),
  db.collection('items').orderBy('at','desc').limit(100).onSnapshot(q=>{S.market=ids(q);S.items=S.market.filter(i=>i.owner===uid);ui()},fe),
  db.collection('ads').orderBy('at','desc').limit(100).onSnapshot(q=>{S.sponsor=ids(q);S.ads=S.sponsor.filter(a=>a.owner===uid);ui()},fe),
@@ -1942,6 +2078,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('[data-copy]')){navigator.clipboard&&navigator.clipboard.writeText(x.dataset.copy).then(()=>toast(t('t.copied')));return}
+ if(x=q('[data-rf]')){RF=x.dataset.rf;render();return}
  if(x=q('[data-lang]')){setLang(x.dataset.lang);closeSheet();return}
  if(q('[data-lang-sheet]'))return langSheet();
  if(x=q('[data-go]'))return go(x.dataset.go);
@@ -1962,7 +2099,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('[data-act]')){const a=x.dataset.act,v=id=>($('#'+id)||{}).value;
   if(a=='close')return closeSheet();
   if(a=='newitem')return itemForm();
-  if(a=='newad')return adForm(x.dataset.type);if(a=='adprev')return adPrev();
+  if(a=='newmove')return moveForm(x.dataset.type);if(a=='savemove')return saveMove(x.dataset.type);if(a=='mvcsv')return mvCsv();if(a=='newad')return adForm(x.dataset.type);if(a=='adprev')return adPrev();
   if(a=='saveitem'){if(UPL)return toast(t('cl.wait'));if(!v('f1')||!(+v('f2')>0))return toast(t('t.fillnp'));if(S.items.length>=P().list)return toast(t('t.limitp'));
    const nit={n:v('f1'),p:+v('f2'),s:+v('f3')||0,c:v('f4'),owner:uid,ownerName:user,at:Date.now(),img:PIMG||''};
    const opt={wid:v('fw')||'auto',rack:+(v('fr')||-1),berat:+v('fb')>0?+v('fb'):1,nn:(v('fnn')||'').trim(),nr:Math.min(30,Math.max(1,Math.round(+v('fnr')||2)))};
