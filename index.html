@@ -901,6 +901,40 @@ header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;t
 .btn:disabled{opacity:.5;pointer-events:none}
 .pv-prof{display:grid;gap:10px;padding:14px}
 .pv-prof .kv{grid-template-columns:minmax(90px,34%) minmax(0,1fr);font-size:13px}
+
+/* ===== LELANG (auction) UI ===== */
+.lv-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;margin-bottom:10px}
+.lv-h i{color:#f87171;text-shadow:0 0 10px #f87171;animation:lvb 1.2s infinite}
+@keyframes lvb{50%{opacity:.3}}
+.av{position:relative;height:250px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#17406e 0,#0b1b30 72%);perspective:700px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;border:1px solid var(--line)}
+.av.full{position:fixed;inset:0;z-index:95;height:100dvh;border-radius:0;perspective:1000px}
+.av:fullscreen{height:100%;width:100%;border-radius:0;perspective:1000px}
+.av-grid{position:absolute;left:-50%;right:-50%;bottom:-35%;height:85%;background-image:linear-gradient(rgba(59,130,246,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.35) 1px,transparent 1px);background-size:34px 34px;transform:rotateX(68deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%);pointer-events:none}
+.av-st{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
+.av-pl{position:absolute;width:230px;height:230px;left:-115px;top:34px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.35),rgba(14,165,233,.12) 60%,transparent 72%);border:2px solid rgba(96,165,250,.55);transform:rotateX(90deg);box-shadow:0 0 30px rgba(59,130,246,.65)}
+.av-ph{position:absolute;width:150px;height:110px;left:-75px;top:-55px;border-radius:10px;object-fit:cover;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid rgba(147,197,253,.5);box-shadow:0 8px 24px rgba(0,0,0,.6);background:#0d2038;display:grid;place-items:center;font-size:40px;color:#3b82f6}
+.av-ch{position:absolute;font-size:11px;font-weight:700;padding:5px 9px;border-radius:9px;background:rgba(15,40,70,.85);border:1px solid rgba(59,130,246,.65);color:#cfe3ff;white-space:nowrap;pointer-events:none;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.av-b{position:absolute;display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(10,30,56,.88);color:#60a5fa;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
+.av-b.on{background:#2563eb;color:#fff}
+.av-b.st{pointer-events:none}
+.chps{display:flex;gap:8px;flex-wrap:wrap}
+.chp{border:1.5px solid var(--line2);background:var(--field);color:var(--ink);border-radius:99px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.chp.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g3 .chp{padding:10px 4px;text-align:center;border-radius:14px}
+.aucT{font-weight:800;font-size:18px;line-height:1.25;margin-top:12px}
+.apr{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.apr .bl{color:#3b82f6}
+.cd{display:inline-flex;gap:6px;align-items:center;border:1px solid #d97706;background:#3b2f0c;color:#fbbf24;border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}
+.cd b{font-variant-numeric:tabular-nums}
+.bdg{background:#2563eb;color:#fff;border-radius:99px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.aaw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}
+.ath{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.aadd{flex:0 0 150px;height:84px;border:2px dashed #3b82f6;border-radius:14px;display:grid;place-items:center;text-align:center;color:#60a5fa;font-weight:700;font-size:12.5px;cursor:pointer;background:#0d2038;padding:4px}
+.aim{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block}
+.ath .im{position:relative;flex:0 0 84px}
+.ath .im button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer}
+.aucc .btn+.btn,.aucc .btn+.g2{margin-top:8px}
 </style>
 </head>
 <body>
@@ -1575,11 +1609,7 @@ lelang(){const p=P();if(!p.auc)return lock('lel.locked');
  const seg=`<div class="seg"><button data-lt="aktif" class="${lelTab=='aktif'?'on':''}">${ic('gavel')} ${t('lel.live')}</button><button data-lt="riwayat" class="${lelTab=='riwayat'?'on':''}">${ic('clock-rotate-left')} ${t('lel.history')}</button></div>`;
  const L=AU().filter(a=>lelTab=='aktif'?aucLive(a):!aucLive(a)).sort((a,b)=>b.at-a.at);
  const top=`<div class="row"><span class="mut">${t('lel.count',aucAct(),p.auc)}</span><button class="btn s" data-act="newauc">${ic('plus')}${t('lel.new')}</button></div>`;
- const cards=L.length?L.map(a=>{const own=a.owner===uid,live=aucLive(a),nx=a.bids.length?a.cur+a.step:a.start,lb=a.bids[a.bids.length-1];
- return `<div class="card"><div class="row"><b>${esc(a.t)}</b>${own?'<span class="tag">'+t('lel.mine')+'</span>':''}</div>${a.d?`<div class="mut" style="margin:4px 0">${esc(a.d)}</div>`:''}
- <div class="g2" style="margin:8px 0"><div><div class="mut">${a.bids.length?t('lel.top'):t('lel.start')}</div><b style="color:#60a5fa;font-size:17px">${rp(a.cur)}</b></div><div><div class="mut">${live?t('lel.remain'):t('lel.status')}</div><b class="${live?'':'mut'}" ${live?`data-end="${a.end}"`:''}>${live?left(a.end-Date.now()):t('lel.done')}</b></div></div>
- <div class="mut">${ic('users')} ${t('lel.bids',a.bids.length)} · ${t('lel.step',rp(a.step))}${lb?' · '+t('lel.by',esc(lb.by)):''}</div>
- ${live?(own?`<div class="g2" style="margin-top:10px"><button class="btn g s" data-act="endauc" data-id="${a.id}">${ic('flag-checkered')}${t('lel.end')}</button></div>`:`<button class="btn" style="margin-top:10px" data-act="bid" data-id="${a.id}">${ic('hand-holding-dollar')}${t('lel.bid',rp(nx))}</button>`):`<div style="margin-top:10px">${lb?ic('trophy')+' '+t('lel.winner',esc(lb.by),rp(a.cur)):ic('circle-xmark')+' '+t('lel.nobid')}</div>`}</div>`}).join(''):'<div class="card">'+empty('gavel',lelTab=='aktif'?t('lel.empty1'):t('lel.empty2'))+'</div>';
+ const cards=L.length?L.map(aucCard).join(''):'<div class="card">'+empty('gavel',lelTab=='aktif'?t('lel.empty1'):t('lel.empty2'))+'</div>';
  return seg+top+cards},
 admin(){if(!isAdmin())return lock('adm.locked');
  const seg=`<div class="seg"><button data-at="bayar" class="${admTab=='bayar'?'on':''}">${ic('receipt')} ${t('adm.tab.pay')}${S.pend.length?' ('+S.pend.length+')':''}</button><button data-at="user" class="${admTab=='user'?'on':''}">${ic('users')} ${t('adm.tab.usr')}</button></div>`;
@@ -1992,12 +2022,155 @@ const AU=()=>S.auc||(S.auc=[]);
 const aucLive=a=>!a.done&&a.end>Date.now();
 const aucAct=()=>AU().filter(a=>a.owner===uid&&aucLive(a)).length;
 const left=ms=>{ms=Math.max(0,ms/1000|0);return [ms/3600|0,(ms%3600)/60|0,ms%60].map(n=>String(n).padStart(2,'0')).join(':')};
-function aucForm(){sheet(`<h2>${t('lel.new')}</h2>
- <div><label>${t('f.itemname')}</label><input type="text" id="f1" autocorrect="off" autocapitalize="words" spellcheck="false"></div>
- <div><label>${t('f.desc')}</label><textarea id="f2" rows="2" autocorrect="off" autocapitalize="sentences" spellcheck="false"></textarea></div>
- <div class="g2"><div><label>${t('f.startprice')}</label><input type="number" id="f3" inputmode="numeric"></div><div><label>${t('f.bidstep')}</label><input type="number" id="f4" inputmode="numeric"></div></div>
- <div><label>${t('f.hours')}</label><input type="number" id="f5" value="24" inputmode="numeric"></div>
- <button class="btn" data-act="saveauc">${ic('gavel')}${t('f.startauc')}</button><button class="btn g" data-act="close">${t('f.cancel')}</button>`)}
+
+/* ======================= LELANG: UI BARU ======================= */
+[
+['a.photos','Foto & Dokumen (Maks. 10)','Photos & Documents (Max 10)'],['a.add','Tambah Foto/Dokumen','Add Photo/Document'],
+['a.name','Nama Barang','Item Name'],['a.nameph','Contoh: Mesin Bubut CNC / Excavator Komatsu 2020','e.g. CNC Lathe / Komatsu Excavator 2020'],
+['a.cat','Kategori','Category'],['a.cat1','Mesin & Alat Berat','Machinery & Heavy Equipment'],['a.cat2','Kendaraan','Vehicles'],['a.cat3','Tanah & Properti','Land & Property'],['a.cat4','Elektronik','Electronics'],['a.cat5','Perhiasan & Logam Mulia','Jewelry & Precious Metals'],['a.cat6','Lainnya','Other'],
+['a.cond','Kondisi','Condition'],['a.c1','Berfungsi Baik','Working Well'],['a.c2','Butuh Perbaikan','Needs Repair'],['a.c3','Rusak Ringan / Off','Minor Damage / Off'],
+['a.brand','Merek / Manufaktur','Brand / Manufacturer'],['a.brandph','Contoh: Komatsu, Caterpillar','e.g. Komatsu, Caterpillar'],['a.year','Tahun Pembuatan','Year Made'],
+['a.loc','Lokasi / Alamat Penyimpanan','Storage Location / Address'],['a.locph','Contoh: Gudang Cikarang, Bekasi','e.g. Cikarang Warehouse, Bekasi'],
+['a.desc','Deskripsi & Spesifikasi Barang','Item Description & Specs'],['a.descph','Jelaskan tipe, spesifikasi teknis, kelengkapan surat/dokumen…','Describe type, technical specs, documents…'],
+['a.start','Harga awal (Rp)','Starting price (Rp)'],['a.step','Kelipatan bid (Rp)','Bid increment (Rp)'],
+['a.dur','Durasi Lelang','Auction Duration'],['a.days','{0} Hari','{0} Days'],['a.ends','Berakhir: {0}','Ends: {0}'],
+['a.dep','Uang Jaminan Peserta (Deposit)','Participant Deposit'],['a.depv','Nominal jaminan (Rp)','Deposit amount (Rp)'],
+['a.snipe','Fitur Anti-Sniping','Anti-Sniping'],['a.snipe2','+5 menit jika ada bid di akhir','+5 min if a bid lands at the end'],
+['a.go','Mulai Lelang','Start Auction'],['a.livehd','Lelang Live','Live Auction'],['a.endedhd','Lelang Selesai','Auction Ended'],
+['a.view3d','3D View','3D View'],['a.orbit','Orbit & Zoom','Orbit & Zoom'],['a.remainl','Sisa Waktu:','Time Left:'],['a.bidsn','{0} Bid','{0} Bids'],
+['a.top','Penawaran Tertinggi Saat Ini','Current Highest Bid'],['a.startp','Harga Awal (belum ada bid)','Starting Price (no bids yet)'],
+['a.by','Oleh: {0}','By: {0}'],['a.you','Kamu','You'],['a.depinfo','Uang Jaminan: {0}','Deposit: {0}'],['a.place','Pasang Bid ({0})','Place Bid ({0})'],
+['a.watch','Pantau / Tonton','Watch'],['a.watching','Dipantau','Watching'],['a.docs','Dokumen & Risalah','Documents & Minutes'],['a.docs2','Dokumen & Risalah Lelang','Auction Documents & Minutes'],
+['a.risalah','Risalah Penawaran','Bid History'],['a.nobids','Belum ada penawaran','No bids yet'],['a.specs','Spesifikasi','Specifications'],
+['a.lot','Lot #{0}','Lot #{0}'],['a.tahun','Tahun: {0}','Year: {0}'],['a.merek','Merek: {0}','Brand: {0}'],['a.kond','Kondisi: {0}','Condition: {0}'],
+['a.anti','Anti-Sniping','Anti-Sniping'],['a.close','Tutup','Close'],['a.maxph','Maksimal {0} foto','Maximum {0} photos']
+].forEach(r=>addT(r[0],r[1],r[2]));
+
+let AIMGS=[];const AINC={},AVS={};
+const avs=id=>AVS[id]||(AVS[id]={ry:0,z:1,man:0,drag:0});
+const gv=id=>{const e=document.getElementById(id);return e?e.value:''};
+const aucImgs=a=>(a.imgs||[]).filter(imgOk);
+const aucAmt=(a,k)=>a.bids.length?a.cur+k*a.step:a.start+(k-1)*a.step;
+const lotNo=a=>String(AU().slice().sort((x,y)=>x.at-y.at).findIndex(z=>z.id===a.id)+1).padStart(3,'0');
+const mShort=n=>{const f=(x,u)=>'Rp '+(+x.toFixed(1)).toString().replace('.',',')+' '+u;return n>=1e9?f(n/1e9,'M'):n>=1e6?f(n/1e6,'Jt'):n>=1e3?f(n/1e3,'Rb'):'Rp '+n};
+const rpBig=n=>{const g=Number(n).toLocaleString('id-ID').split('.');return g.length>=3?'Rp '+g.slice(0,-2).join('.')+'<span class="bl">.'+g.slice(-2).join('.')+'</span>':rp(n)};
+const maskN=b=>{if(b.uid===uid)return t('a.you');const n=String(b.by||'User');return n.length>6?n.slice(0,4)+'***'+n.slice(-2):n[0]+'***'+n.slice(-1)};
+const pad2=n=>String(n).padStart(2,'0');
+const leftX=ms=>{const s=Math.max(0,ms/1000|0),d=s/86400|0;return (d?d+'d ':'')+pad2((s%86400)/3600|0)+'h '+pad2((s%3600)/60|0)+'m '+pad2(s%60)+'s'};
+const endTxt=d=>new Date(Date.now()+d*864e5).toLocaleString(lang,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const wList=()=>{try{return JSON.parse(localStorage.getItem('aucw')||'[]')}catch(e){return[]}};
+const isWatch=id=>wList().indexOf(id)>-1;
+function toggleWatch(id){try{let w=wList();w=w.indexOf(id)>-1?w.filter(z=>z!==id):w.concat(id);localStorage.setItem('aucw',JSON.stringify(w.slice(-50)))}catch(e){}}
+
+function avHTML(a){
+ const im=aucImgs(a),n=im.length,s=avs(a.id),r=n>2?Math.round(75/Math.tan(Math.PI/n))+14:n==2?2:0;
+ const ph=n?im.map((u,i)=>`<img class="av-ph" src="${esc(cldImg(u,500))}" alt="" loading="lazy" draggable="false" style="transform:rotateY(${(i*360/n).toFixed(2)}deg) translateZ(${r}px)">`).join(''):'<div class="av-ph">'+ic('gavel')+'</div>';
+ const ch=[];if(a.yr)ch.push(t('a.tahun',a.yr));if(a.brand)ch.push(t('a.merek',a.brand));if(a.cond)ch.push(t('a.kond',t(a.cond)));
+ const pos=['left:10px;top:62px','right:10px;top:92px','left:10px;top:112px'];
+ return `<div class="av" data-av="${a.id}" data-n="${n}">
+ <div class="av-grid"></div>
+ <div class="av-st" style="transform:scale(${s.z}) rotateX(-12deg) rotateY(${s.ry}deg)"><div class="av-pl"></div>${ph}</div>
+ ${ch.slice(0,3).map((c,i)=>`<div class="av-ch" style="${pos[i]}">${esc(c)}</div>`).join('')}
+ <div class="av-b st" style="left:10px;top:10px">${ic('cube')} ${t('a.view3d')}</div>
+ <button class="av-b${s.man?' on':''}" data-lv="man" data-av-man="1" style="left:10px;bottom:10px">${ic('rotate')} ${t('a.orbit')}</button>
+ <button class="av-b" data-lv="full" style="right:10px;bottom:10px;padding:10px 12px" aria-label="fullscreen">${ic('expand')}</button>
+</div>`}
+
+function aucCard(a){
+ const own=a.owner===uid,live=aucLive(a),k=AINC[a.id]||1,lb=a.bids[a.bids.length-1],amt=aucAmt(a,k),w=isWatch(a.id);
+ const tags=(a.cat?'<span class="tag i">'+esc(t(a.cat))+'</span>':'')+(a.cond?'<span class="tag">'+esc(t(a.cond))+'</span>':'')+'<span class="tag w">'+t('a.lot',lotNo(a))+'</span>'+(a.anti?'<span class="tag w">'+ic('stopwatch')+' '+t('a.anti')+'</span>':'');
+ let act='';
+ if(live&&own)act=`<button class="btn g" data-act="endauc" data-id="${a.id}">${ic('flag-checkered')}${t('lel.end')}</button>`;
+ else if(live)act=`<div class="g3">${[1,2,5].map(m=>`<button class="chp${k==m?' on':''}" data-lv="inc" data-id="${a.id}" data-k="${m}">+ ${mShort(a.step*m)}</button>`).join('')}</div>
+  <button class="btn" data-act="bid" data-id="${a.id}" data-amt="${amt}">${ic('gavel')}<span>${t('a.place',rp(amt))}</span></button>`;
+ else act=`<div>${lb?ic('trophy')+' '+t('lel.winner',esc(maskN(lb)),rp(a.cur)):ic('circle-xmark')+' '+t('lel.nobid')}</div>`;
+ return `<div class="card aucc" data-aid="${a.id}">
+ <div class="lv-h"><span>${t(live?'a.livehd':'a.endedhd')}</span>${live?'<i class="fa-solid fa-tower-broadcast"></i>':''}${own?'<span class="tag" style="margin-left:auto">'+t('lel.mine')+'</span>':''}</div>
+ ${avHTML(a)}
+ <div class="aucT">${esc(a.t)}</div>
+ <div class="aaw">${tags}</div>
+ ${a.loc?`<div class="mut">${ic('location-dot')} ${esc(a.loc)}</div>`:''}
+ <div class="row" style="margin:10px 0 6px"><span class="cd">${ic('clock')} ${t('a.remainl')} <b ${live?`data-end="${a.end}" data-f="x"`:''}>${live?leftX(a.end-Date.now()):t('lel.done')}</b></span><span class="bdg">${t('a.bidsn',a.bids.length)}</span></div>
+ <div class="mut" style="margin-top:6px">${t(a.bids.length?'a.top':'a.startp')}</div>
+ <div class="apr">${rpBig(a.cur)}</div>
+ <div class="row" style="flex-wrap:wrap;margin:2px 0 10px"><span class="mut">${lb?t('a.by',esc(maskN(lb))):'&nbsp;'}</span>${a.dep?`<span class="mut">${t('a.depinfo','<b style="color:#60a5fa">'+rp(a.dep)+'</b>')}</span>`:''}</div>
+ ${a.d?`<div class="mut" style="margin-bottom:10px">${esc(a.d.length>140?a.d.slice(0,140)+'…':a.d)}</div>`:''}
+ ${act}
+ <div class="g2" style="margin-top:8px">${live?`<button class="btn g s${w?' on':''}" data-lv="watch" data-id="${a.id}">${ic('eye')} <span>${t(w?'a.watching':'a.watch')}</span></button>`:'<span></span>'}<button class="btn g s" data-lv="docs" data-id="${a.id}">${ic('file-lines')} ${t('a.docs')}</button></div>
+</div>`}
+
+function aucDocs(id){const a=AU().find(x=>x.id===id);if(!a)return;const im=aucImgs(a);
+ const row=(l,v)=>v?`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="mut">${l}</span><b style="text-align:right">${esc(v)}</b></div>`:'';
+ sheet(`<h2>${ic('file-lines')} ${t('a.docs2')}</h2><div class="aucT" style="margin:0">${esc(a.t)}</div>
+ ${im.length?`<div class="ath">${im.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img class="aim" src="${esc(cldImg(u,300))}" alt=""></a>`).join('')}</div>`:''}
+ <div class="card" style="background:var(--field)"><h3>${ic('list-check')} ${t('a.specs')}</h3>${row(t('a.cat'),a.cat?t(a.cat):'')}${row(t('a.cond'),a.cond?t(a.cond):'')}${row(t('a.brand'),a.brand)}${row(t('a.year'),a.yr)}${row(t('a.loc'),a.loc)}${row(t('a.start'),rp(a.start))}${row(t('a.step'),rp(a.step))}${a.dep?row(t('a.dep'),rp(a.dep)):''}${a.anti?row(t('a.snipe'),t('a.snipe2')):''}</div>
+ ${a.d?`<div class="card" style="background:var(--field)"><h3>${ic('align-left')} ${t('a.desc')}</h3><div class="mut" style="white-space:pre-wrap">${esc(a.d)}</div></div>`:''}
+ <div class="card" style="background:var(--field)"><h3>${ic('scroll')} ${t('a.risalah')}</h3>${a.bids.length?a.bids.slice().reverse().map((b,i)=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="mut">${i+1}. ${esc(maskN(b))} · ${new Date(b.at).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><b>${rp(b.a)}</b></div>`).join(''):`<div class="mut">${t('a.nobids')}</div>`}</div>
+ <button class="btn g" data-act="close">${t('a.close')}</button>`)}
+
+function avThumbs(busy){const b=$('#athumbs');if(!b)return;const mx=cldOn()?10:3;
+ b.innerHTML=`<label for="aimg" class="aadd">${busy?ic('spinner')+' '+t('cl.upl'):ic('camera')+'<br>+ '+t('a.add')+'<br><span class="mut">'+AIMGS.length+'/'+mx+'</span>'}</label>`+AIMGS.map((u,i)=>`<div class="im"><img class="aim" src="${esc(cldImg(u,200))}" alt=""><button type="button" data-lv="armimg" data-i="${i}">✕</button></div>`).join('')}
+
+function aucForm(){AIMGS=[];
+ sheet(`<h2>${t('lel.new')}</h2>
+ <div><label>${t('a.photos')}</label><div class="ath" id="athumbs"></div><input type="file" id="aimg" accept="image/*" multiple hidden></div>
+ <div><label>${t('a.name')}</label><input type="text" id="f1" placeholder="${esc(t('a.nameph'))}" autocorrect="off" autocapitalize="words" spellcheck="false"></div>
+ <div><label>${t('a.cat')}</label><select id="fcat">${[1,2,3,4,5,6].map(i=>`<option value="a.cat${i}">${t('a.cat'+i)}</option>`).join('')}</select></div>
+ <div><label>${t('a.cond')}</label><div class="chps">${[1,2,3].map(i=>`<button type="button" class="chp${i==1?' on':''}" data-ac="cond" data-v="a.c${i}">${t('a.c'+i)}</button>`).join('')}</div></div>
+ <div class="g2"><div><label>${t('a.brand')}</label><input type="text" id="fbr" placeholder="${esc(t('a.brandph'))}" autocapitalize="words" spellcheck="false"></div><div><label>${t('a.year')}</label><input type="text" id="fyr" inputmode="numeric" maxlength="4" placeholder="2018"></div></div>
+ <div><label>${t('a.loc')}</label><input type="text" id="floc" placeholder="${esc(t('a.locph'))}" autocapitalize="words" spellcheck="false"></div>
+ <div><label class="row"><span>${t('a.desc')}</span><span class="mut" id="fcnt">0/500</span></label><textarea id="f2" rows="3" maxlength="500" placeholder="${esc(t('a.descph'))}" autocorrect="off" spellcheck="false"></textarea></div>
+ <div class="g2"><div><label>${t('a.start')}</label><input type="number" id="f3" inputmode="numeric" placeholder="150000000"></div><div><label>${t('a.step')}</label><input type="number" id="f4" inputmode="numeric" placeholder="5000000"></div></div>
+ <div><label>${t('a.dur')}</label><div class="chps">${[3,7,14,30].map(d=>`<button type="button" class="chp${d==7?' on':''}" data-ac="dur" data-v="${d}">${t('a.days',d)}</button>`).join('')}</div><div class="mut" id="fend" style="margin-top:6px">${t('a.ends',endTxt(7))}</div></div>
+ <div class="row"><b>${t('a.dep')}</b><label class="tg"><input type="checkbox" id="fdep"><b></b></label></div>
+ <div id="fdepw" class="hide"><label>${t('a.depv')}</label><input type="number" id="fdepv" inputmode="numeric" placeholder="50000000"></div>
+ <div class="row"><div><b>${t('a.snipe')}</b><div class="mut">${t('a.snipe2')}</div></div><label class="tg"><input type="checkbox" id="fsn"><b></b></label></div>
+ <button class="btn" data-act="saveauc">${ic('gavel')}${t('a.go')}</button><button class="btn g" data-act="close">${t('f.cancel')}</button>`);
+ avThumbs()}
+
+/* viewer 3D: auto-putar, geser untuk orbit, cubit/scroll untuk zoom */
+const AP=new Map();let avPd=0,avT=0;
+function avMan(el,v){avs(el.dataset.av).man=v;const b=el.querySelector('[data-av-man]');if(b)b.classList.toggle('on',!!v)}
+(function avLoop(){avT+=.016;document.querySelectorAll('.av').forEach(el=>{const s=avs(el.dataset.av),n=+el.dataset.n;
+ if(!s.man&&!s.drag)s.ry=n>1?(s.ry+.25)%360:Math.sin(avT*.8)*28;
+ const st=el.querySelector('.av-st');if(st)st.style.transform=`scale(${s.z}) rotateX(-12deg) rotateY(${s.ry}deg)`});requestAnimationFrame(avLoop)})();
+addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.av');if(!el||e.target.closest('.av-b'))return;
+ AP.set(e.pointerId,{el,x:e.clientX,y:e.clientY});avs(el.dataset.av).drag=1;avMan(el,1);
+ if(AP.size==2){const p=[...AP.values()];avPd=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
+addEventListener('pointermove',e=>{const p=AP.get(e.pointerId);if(!p)return;const s=avs(p.el.dataset.av),dx=e.clientX-p.x;p.x=e.clientX;p.y=e.clientY;
+ if(AP.size==2){const q=[...AP.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);if(avPd)s.z=Math.min(2.2,Math.max(.6,s.z*d/avPd));avPd=d}
+ else{s.ry+=dx*.6}});
+const avUp=e=>{const p=AP.get(e.pointerId);if(!p)return;AP.delete(e.pointerId);avPd=0;if(!AP.size)avs(p.el.dataset.av).drag=0};
+addEventListener('pointerup',avUp);addEventListener('pointercancel',avUp);
+addEventListener('wheel',e=>{const el=e.target.closest&&e.target.closest('.av');if(!el)return;e.preventDefault();const s=avs(el.dataset.av);s.z=Math.min(2.2,Math.max(.6,s.z*(e.deltaY<0?1.08:.92)));avMan(el,1)},{passive:false});
+
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+ if(x=q('[data-ac]')){x.parentNode.querySelectorAll('[data-ac]').forEach(c=>c.classList.toggle('on',c===x));
+  if(x.dataset.ac=='dur'){const f=$('#fend');if(f)f.textContent=t('a.ends',endTxt(+x.dataset.v))}return}
+ if(x=q('[data-lv]')){const id=x.dataset.id,m=x.dataset.lv;
+  if(m=='armimg'){AIMGS.splice(+x.dataset.i,1);avThumbs();return}
+  if(m=='inc'){const k=+x.dataset.k;AINC[id]=k;const a=AU().find(z=>z.id===id),card=x.closest('.aucc');if(!a||!card)return;
+   card.querySelectorAll('[data-lv=inc]').forEach(c=>c.classList.toggle('on',c===x));
+   const amt=aucAmt(a,k),b=card.querySelector('[data-act=bid]');if(b){b.dataset.amt=amt;b.querySelector('span').textContent=t('a.place',rp(amt))}return}
+  if(m=='man'){const el=x.closest('.av');avMan(el,avs(el.dataset.av).man?0:1);return}
+  if(m=='full'){const el=x.closest('.av'),fs=document.fullscreenElement||document.webkitFullscreenElement;
+   if(fs)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+   else if(el.requestFullscreen||el.webkitRequestFullscreen)(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+   else el.classList.toggle('full');return}
+  if(m=='watch'){toggleWatch(id);x.classList.toggle('on',isWatch(id));x.querySelector('span').textContent=t(isWatch(id)?'a.watching':'a.watch');return}
+  if(m=='docs')return aucDocs(id)}});
+document.addEventListener('input',e=>{if(e.target.id==='f2'){const c=$('#fcnt');if(c)c.textContent=e.target.value.length+'/500'}});
+document.addEventListener('change',async e=>{const el=e.target;
+ if(el.id==='fdep'){const w=$('#fdepw');if(w)w.classList.toggle('hide',!el.checked);return}
+ if(el.id!=='aimg')return;
+ const fs=[...el.files];el.value='';const mx=cldOn()?10:3;
+ for(const f of fs){if(AIMGS.length>=mx){toast(t('a.maxph',mx));break}
+  UPL++;avThumbs(1);
+  try{AIMGS.push(await uploadImg(f,1200,cldOn()?380000:140000,'lelang'))}
+  catch(x){toast(t(cldOn()?'cl.fail':'pm.imgfail'))}
+  finally{UPL--}}
+ avThumbs()});
+
 
 /* ======================= LOKASI: UTIL ======================= */
 let LOCIMG='';
@@ -2220,15 +2393,19 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
    db.runTransaction(async tt=>{const u=(await tt.get(ur)).data()||{},now=Date.now(),base=(u.plan==pm.plan&&u.exp>now)?u.exp:now;
     tt.set(ur,{plan:pm.plan,exp:base+(pm.cycle=='m'?30:365)*864e5},{merge:true});tt.update(pr,{status:'lunas'})}).then(()=>toast(t('t.approved'))).catch(fe);return}
   if(a=='newauc')return aucForm();
-  if(a=='saveauc'){const h=+v('f5')||24;if(!v('f1')||!(+v('f3')>0)||!(+v('f4')>0))return toast(t('t.fillau'));if(aucAct()>=P().auc)return toast(t('t.limitau'));
-   db.collection('auctions').add({t:v('f1'),d:v('f2')||'',start:+v('f3'),step:+v('f4'),cur:+v('f3'),bids:[],end:Date.now()+Math.max(1,h)*36e5,owner:uid,ownerName:user,done:false,at:Date.now()}).catch(fe);closeSheet();return}
-  if(a=='bid'||a=='endauc'){const ref=db.doc('auctions/'+x.dataset.id);
+  if(a=='saveauc'){if(UPL)return toast(t('cl.wait'));const nm=(v('f1')||'').trim(),st=+v('f3'),sp=+v('f4');
+   if(!nm||!(st>0)||!(sp>0))return toast(t('t.fillau'));if(aucAct()>=P().auc)return toast(t('t.limitau'));
+   const on=k=>{const e=document.querySelector('[data-ac="'+k+'"].on');return e?e.dataset.v:''},days=+on('dur')||7,
+    dep=($('#fdep')&&$('#fdep').checked)?Math.max(0,+v('fdepv')||0):0;
+   db.collection('auctions').add({t:nm,d:(v('f2')||'').trim().slice(0,500),cat:v('fcat'),cond:on('cond'),brand:(v('fbr')||'').trim(),yr:(v('fyr')||'').trim(),loc:(v('floc')||'').trim(),imgs:AIMGS.filter(imgOk).slice(0,10),dep,anti:($('#fsn')&&$('#fsn').checked)?1:0,start:st,step:sp,cur:st,bids:[],end:Date.now()+days*864e5,owner:uid,ownerName:user,done:false,at:Date.now()}).catch(fe);AIMGS=[];closeSheet();return}
+  if(a=='bid'||a=='endauc'){const ref=db.doc('auctions/'+x.dataset.id),amt=+x.dataset.amt||0;
    db.runTransaction(async tt=>{const au=(await tt.get(ref)).data();
     if(a=='endauc'){if(au.owner!==uid)throw Error(t('e.notyours'));tt.update(ref,{done:true});return}
     if(au.done||au.end<=Date.now())throw Error(t('e.ended'));
     if(au.owner===uid)throw Error(t('e.own'));
-    const nx=au.bids.length?au.cur+au.step:au.start;
-    tt.update(ref,{cur:nx,bids:firebase.firestore.FieldValue.arrayUnion({by:user,uid,a:nx,at:Date.now()})})}).then(()=>{if(a=='bid')toast(t('t.bidok'))}).catch(fe);return}
+    const nx=au.bids.length?au.cur+au.step:au.start,bid=(amt>=nx&&(amt-nx)%au.step===0)?amt:nx,up={cur:bid,bids:firebase.firestore.FieldValue.arrayUnion({by:user,uid,a:bid,at:Date.now()})};
+    if(au.anti&&au.end-Date.now()<3e5)up.end=au.end+3e5;
+    tt.update(ref,up)}).then(()=>{if(a=='bid')toast(t('t.bidok'))}).catch(fe);return}
   if(a=='saveprof'){const pf={};document.querySelectorAll('[data-pf]').forEach(i=>pf[i.dataset.pf]=i.value);
    db.doc('users/'+uid).set({prof:pf},{merge:true}).then(()=>toast(t('t.saved'))).catch(fe);return}}});
 
@@ -2237,7 +2414,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 window.addEventListener('resize',()=>{if(!$('#login').classList.contains('hide'))sizeAuthPanels()});
 
 setInterval(()=>{document.querySelectorAll('[data-end]').forEach(e=>{const m=+e.dataset.end-Date.now();
- if(m>0)e.textContent=left(m);
+ if(m>0)e.textContent=e.dataset.f=='x'?leftX(m):left(m);
  else{e.removeAttribute('data-end');e.textContent=t('lel.done');if(tab=='lelang'&&$('#sheet').classList.contains('hide'))render()}})},1000);
 
 /* ======================= BOOT ======================= */
