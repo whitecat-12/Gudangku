@@ -64,16 +64,8 @@ body{
 .rackwrap{position:relative;display:grid;place-items:center}
 
 /* Merek */
-.brand{display:flex;align-items:center;gap:14px;margin-top:34px}
-.mark{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:#fff;
-  font:700 22px "Space Grotesk",sans-serif;letter-spacing:-.03em;position:relative;flex:none;
-  background:linear-gradient(135deg,#1e40af 0%,#2563eb 50%,#22d3ee 100%);
-  box-shadow:0 14px 30px -12px rgba(37,99,235,1),inset 0 1px 0 rgba(255,255,255,.3);
-  transform:scale(0) rotate(-30deg);opacity:0}
-.mark:after{content:"";position:absolute;inset:1px;border-radius:16px;
-  background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 55%)}
-.mark.in{animation:markIn .8s cubic-bezier(.2,1.3,.3,1) forwards}
-@keyframes markIn{to{transform:none;opacity:1}}
+.brand{display:flex;justify-content:center;margin-top:34px}
+.txt{text-align:center}
 .word{overflow:hidden;height:46px;position:relative}
 .word b{display:block;font:700 40px/46px "Space Grotesk",sans-serif;letter-spacing:-.04em;
   transform:translateY(105%);transition:transform .8s cubic-bezier(.2,.9,.2,1)}
@@ -139,8 +131,7 @@ body{
   </div>
 
   <div class="brand">
-    <div class="mark" id="mark">B</div>
-    <div>
+    <div class="txt">
       <div class="word" id="word"><b>Bifetindo <em>WMS</em></b></div>
       <p class="by" id="by">by Pivotal Indo</p>
     </div>
@@ -275,7 +266,6 @@ body{
     if(reduce){
       crates.forEach(function(o){o.g.style.opacity=1});
       [].forEach.call(svg.querySelectorAll(".frame"),function(f){f.style.opacity=1});
-      $("mark").style.cssText="transform:none;opacity:1";
       $("word").classList.add("in"); $("by").classList.add("in"); prog.classList.add("in"); $("skip").classList.add("in");
       return;
     }
@@ -313,8 +303,7 @@ body{
     });
 
     /* merek */
-    setTimeout(function(){ $("mark").classList.add("in"); },500);
-    setTimeout(function(){ $("word").classList.add("in"); $("by").classList.add("in"); },800);
+      setTimeout(function(){ $("word").classList.add("in"); $("by").classList.add("in"); },800);
     setTimeout(function(){ prog.classList.add("in"); $("skip").classList.add("in"); },1100);
   }
 
@@ -335,7 +324,7 @@ body{
   function leave(){
     if(leaving) return; leaving=true;
     var stage=$("stage"), iris=$("iris"), dim=$("dim");
-    var m = $("mark").getBoundingClientRect();
+    var m = $("rack").getBoundingClientRect();
     iris.style.setProperty("--cx",(m.left+m.width/2)+"px");
     iris.style.setProperty("--cy",(m.top+m.height/2)+"px");
     $("skip").classList.remove("in");
