@@ -902,47 +902,165 @@ header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;t
 .pv-prof{display:grid;gap:10px;padding:14px}
 .pv-prof .kv{grid-template-columns:minmax(90px,34%) minmax(0,1fr);font-size:13px}
 
-/* ===== LELANG (auction) UI ===== */
-.lv-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;margin-bottom:10px}
-.lv-h i{color:#f87171;text-shadow:0 0 10px #f87171;animation:lvb 1.2s infinite}
-@keyframes lvb{50%{opacity:.3}}
-.av{position:relative;height:250px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#17406e 0,#0b1b30 72%);perspective:700px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;border:1px solid var(--line)}
-.av.full{position:fixed;inset:0;z-index:95;height:100dvh;border-radius:0;perspective:1000px}
-.av:fullscreen{height:100%;width:100%;border-radius:0;perspective:1000px}
-.av-grid{position:absolute;left:-50%;right:-50%;bottom:-35%;height:85%;background-image:linear-gradient(rgba(59,130,246,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.35) 1px,transparent 1px);background-size:34px 34px;transform:rotateX(68deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%);pointer-events:none}
-.av-st{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
-.av-pl{position:absolute;width:230px;height:230px;left:-115px;top:34px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.35),rgba(14,165,233,.12) 60%,transparent 72%);border:2px solid rgba(96,165,250,.55);transform:rotateX(90deg);box-shadow:0 0 30px rgba(59,130,246,.65)}
-.av-ph{position:absolute;width:150px;height:110px;left:-75px;top:-55px;border-radius:10px;object-fit:cover;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid rgba(147,197,253,.5);box-shadow:0 8px 24px rgba(0,0,0,.6);background:#0d2038;display:grid;place-items:center;font-size:40px;color:#3b82f6}
-.av-ch{position:absolute;font-size:11px;font-weight:700;padding:5px 9px;border-radius:9px;background:rgba(15,40,70,.85);border:1px solid rgba(59,130,246,.65);color:#cfe3ff;white-space:nowrap;pointer-events:none;max-width:46%;overflow:hidden;text-overflow:ellipsis}
-.av-b{position:absolute;display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(10,30,56,.88);color:#60a5fa;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
-.av-b.on{background:#2563eb;color:#fff}
-.av-b.st{pointer-events:none}
-.chps{display:flex;gap:8px;flex-wrap:wrap}
-.chp{border:1.5px solid var(--line2);background:var(--field);color:var(--ink);border-radius:99px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
-.chp.on{background:#2563eb;border-color:#2563eb;color:#fff}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.g3 .chp{padding:10px 4px;text-align:center;border-radius:14px}
-.aucT{font-weight:800;font-size:18px;line-height:1.25;margin-top:12px}
-.apr{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1.15}
-.apr .bl{color:#3b82f6}
-.cd{display:inline-flex;gap:6px;align-items:center;border:1px solid #d97706;background:#3b2f0c;color:#fbbf24;border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}
-.cd b{font-variant-numeric:tabular-nums}
-.bdg{background:#2563eb;color:#fff;border-radius:99px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
-.aaw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}
-.ath{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-.aadd{flex:0 0 150px;height:84px;border:2px dashed #3b82f6;border-radius:14px;display:grid;place-items:center;text-align:center;color:#60a5fa;font-weight:700;font-size:12.5px;cursor:pointer;background:#0d2038;padding:4px}
-.aim{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block}
-.ath .im{position:relative;flex:0 0 84px}
-.ath .im button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer}
-.aucc .btn+.btn,.aucc .btn+.g2{margin-top:8px}
+/* ===== Lelang ===== */
+.pill.blue{color:#bfdbfe;border-color:#2563eb;background:#1d4ed8}
+.auc-list{display:grid;gap:10px}
+.auc-c{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px;cursor:pointer;align-items:center}
+.auc-th{width:96px;height:96px;border-radius:12px;overflow:hidden;background:#0d2038;display:grid;place-items:center;color:#3b6ea5;font-size:28px}
+.auc-th img{width:100%;height:100%;object-fit:cover}
+.auc-b{display:grid;gap:3px;min-width:0}
+.auc-t{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.auc-p{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:700;color:#60a5fa;letter-spacing:-.02em}
+.auc-m{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.auc-m .pill{font-size:11px;padding:3px 9px}
+.lv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lv-head h2{margin:0;display:flex;align-items:center;gap:10px}
+.lv-dot{width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.25),0 0 14px #ef4444;animation:lvp 1.4s infinite}
+@keyframes lvp{50%{box-shadow:0 0 0 8px rgba(239,68,68,.05),0 0 6px #ef4444}}
+.lv-stage{position:relative;height:280px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#17365f 0%,#0a1a30 72%);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;border:1px solid #1e3a5f}
+.lv-floor{position:absolute;left:-25%;right:-25%;bottom:-35%;height:80%;background:repeating-linear-gradient(90deg,rgba(56,189,248,.2) 0 1px,transparent 1px 38px),repeating-linear-gradient(0deg,rgba(56,189,248,.2) 0 1px,transparent 1px 38px);transform:perspective(260px) rotateX(62deg);transform-origin:top;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.lv-plat{position:absolute;left:50%;bottom:50px;width:64%;height:58px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#d3dbe6 0%,#7b8aa0 55%,#394963 100%);box-shadow:0 16px 30px rgba(0,0,0,.55),inset 0 0 0 4px rgba(255,255,255,.12)}
+.lv-obj{position:absolute;left:50%;bottom:76px;width:52%;transform:translateX(-50%)}
+.lv-obj img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.25);box-shadow:0 18px 30px rgba(0,0,0,.55);transition:transform .08s;pointer-events:none}
+.lv-ph{display:grid;place-items:center;aspect-ratio:4/3;font-size:40px;color:#3b6ea5}
+.lv-tag,.lv-ctl{position:absolute;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;background:rgba(14,36,64,.88);border:1px solid #2f5a8a;color:#e6eef9;font-size:12.5px;font-weight:700}
+.lv-tag{top:12px;left:12px}.lv-tag i{color:#60a5fa}
+.lv-ctl{cursor:pointer;font-family:inherit}
+.lv-orb{left:12px;bottom:12px}.lv-fs{right:12px;bottom:12px;padding:10px 12px}
+.lv-lb{position:absolute;padding:4px 9px;border-radius:8px;background:rgba(20,48,80,.9);border:1px solid #2f5a8a;font-size:11px;font-weight:700;pointer-events:none}
+.lv-lb.l1{left:12px;top:62px;transform:rotate(-7deg)}.lv-lb.l2{left:22px;top:94px;transform:rotate(-5deg)}.lv-lb.r1{right:12px;top:66px;transform:rotate(6deg);max-width:42%}
+.lv-th{display:flex;gap:8px;overflow-x:auto;padding:2px}
+.lv-th button{flex:none;width:58px;height:58px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:#0d2038;cursor:pointer}
+.lv-th button.on{border-color:#38bdf8}.lv-th img{width:100%;height:100%;object-fit:cover}
+.lv-info{display:grid;gap:10px}
+.lv-title{margin:0;font-size:20px;line-height:1.25}
+.lv-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:800;width:fit-content}
+.lv-pill.gold{color:#fcd34d;border:1px solid #b7791f;background:rgba(251,191,36,.08)}
+.lv-pill.blue{background:#1d4ed8;color:#fff}
+.lv-loc{color:var(--ink2);font-size:14px}.lv-loc i{color:#7a8ba6}
+.lv-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lv-time{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;border:1px solid #b7791f;background:rgba(251,191,36,.08);color:#fcd34d;font-size:13px;font-weight:700}
+.lv-time b{font-variant-numeric:tabular-nums}.lv-time.off{border-color:var(--line);color:var(--mut);background:none}
+.lv-price{font-family:"Space Grotesk",sans-serif;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.lv-bl{color:#38a8f8}
+.lv-sub{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
+.lv-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lv-chip{border:1px solid #2f5a8a;background:transparent;color:var(--ink);padding:11px 4px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.lv-chip.on{background:#1b4a80;border-color:#38bdf8}
+.lv-win{display:flex;gap:8px;align-items:center;font-weight:700}
+#fsv{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.94);display:grid;place-items:center;overflow:auto}
+#fsv img{max-width:100%;max-height:100%;transition:transform .2s;cursor:zoom-in}
+.fsv-x{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #2f5a8a;background:rgba(14,36,64,.9);color:#fff;font-size:24px;cursor:pointer}
+.d-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.d-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;cursor:pointer}
+.a-ph{display:flex;gap:10px;align-items:stretch}
+.aup{display:grid;place-items:center;gap:4px;align-content:center;flex:none;width:44%;min-height:84px;border:2px dashed #2f5a8a;border-radius:14px;color:#60a5fa;font-weight:800;font-size:13px;text-align:center;cursor:pointer;margin:0;padding:10px}
+.aup i{font-size:22px}
+.a-thumbs{display:flex;gap:8px;overflow-x:auto;min-width:0}
+.ath{position:relative;flex:none;width:84px;height:84px;border-radius:12px;overflow:hidden}
+.ath img{width:100%;height:100%;object-fit:cover}
+.ath button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;line-height:1;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid #2f5a8a;background:transparent;color:var(--ink);padding:10px 16px;border-radius:99px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chips button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.auc-c:hover{border-color:#2f5a8a}
+
+/* ===== Login: simpel & modern ===== */
+#login{padding:20px 18px 28px;gap:18px;background:
+  radial-gradient(900px 420px at 50% -8%,rgba(37,99,235,.28),transparent 70%),
+  radial-gradient(600px 360px at 100% 100%,rgba(14,165,233,.14),transparent 70%),#07162b}
+#login .brand-top{width:100%;max-width:420px;justify-content:space-between;font-size:20px;gap:8px}
+#login .brand-top em{font-style:normal;color:#38bdf8}
+#login .brand-top small{margin-top:2px}
+#login .auth-card{width:100%;max-width:420px;padding:28px 24px 24px;border-radius:26px;gap:18px;
+  background:rgba(14,32,58,.72);border:1px solid rgba(120,160,210,.18);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)}
+#login .auth-head h1{font-size:28px;letter-spacing:-.04em}
+#login .auth-head p{font-size:13.5px;margin-top:6px;color:#8ea3c0}
+#login .auth-mode{background:rgba(5,15,30,.55);border:1px solid rgba(120,160,210,.14);border-radius:14px;padding:4px}
+#login .auth-tab{font-size:14px;padding:11px 8px}
+#login .auth-panel-head{display:none}
+#login .auth-panel{gap:14px}
+#login .auth-field label{font-size:12.5px;margin-bottom:6px;color:#aebfd6;font-weight:600}
+#login .auth-field input{height:50px;padding:0 15px;font-size:15px;border-radius:14px;background:rgba(5,15,30,.55);border:1px solid rgba(120,160,210,.2)}
+#login .auth-field input:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.14);outline:0}
+#login .auth-field .pw-wrap input{padding-right:48px}
+#login .btn{height:52px;border-radius:15px;font-size:15.5px;margin-top:4px;box-shadow:0 14px 28px -12px rgba(37,99,235,.7)}
+#login .btn i{display:none}
+#login .forgot-row{margin-top:-4px}
+#login .auth-foot{max-width:420px;font-size:11.5px}
+@media(min-width:760px){#login{gap:22px}#login .auth-card{padding:34px 32px 30px}}
+
+/* ===== Login: kotak lebih pendek ===== */
+#login{gap:12px;padding:16px 16px 20px}
+#login .auth-card{padding:18px 18px 16px;gap:12px;border-radius:22px}
+#login .auth-head h1{font-size:22px}
+#login .auth-head p{display:none}
+#login .auth-mode{border-radius:12px;padding:3px}
+#login .auth-tab{font-size:13.5px;padding:8px 8px}
+#login .auth-panel{gap:9px}
+#login .auth-field label{font-size:12px;margin-bottom:4px}
+#login .auth-field input{height:44px;font-size:14.5px;border-radius:12px}
+#login .btn{height:46px;font-size:15px;border-radius:13px;margin-top:2px}
+#login .err:empty,#login .fp-msg:empty{display:none;min-height:0;margin:0;padding:0}
+#login .err,#login .fp-msg{min-height:0}
+#login .forgot-row{margin-top:-2px;line-height:1}
+#login .auth-foot{font-size:11px;line-height:1.5}
+@media(min-width:760px){#login .auth-card{padding:22px 24px 20px}}
+@media(max-height:700px){#login{justify-content:flex-start}}
+
+/* ===== Login: fluid & responsif di semua ukuran ===== */
+#login{justify-content:flex-start;align-items:center;
+  padding:max(18px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  gap:clamp(12px,2.6vh,24px);overflow-x:hidden}
+#login .brand-top{max-width:min(100%,460px)}
+#login .auth-card{width:min(100%,460px);max-width:none;margin-block:auto;box-sizing:border-box;
+  padding:clamp(18px,4.6vw,34px) clamp(16px,5vw,32px) clamp(16px,4vw,30px);border-radius:clamp(20px,5vw,28px);gap:clamp(12px,2.4vh,20px)}
+#login .auth-head h1{font-size:clamp(22px,6.4vw,30px)}
+#login .auth-head p{font-size:clamp(12px,3.4vw,14px)}
+#login .auth-field input{height:clamp(46px,6.4vh,52px);font-size:16px}
+#login .btn{height:clamp(48px,6.6vh,54px)}
+#login .auth-panel{gap:clamp(10px,1.8vh,15px)}
+#login .auth-foot{width:min(100%,460px);box-sizing:border-box}
+#login .auth-card,#login .auth-panel,#login .auth-field{min-width:0}
+#login .pw-wrap{min-width:0}
+@media(max-width:360px){
+  #login{padding-left:12px;padding-right:12px}
+  #login .auth-card{padding:16px 14px 14px;border-radius:20px}
+  #login .auth-tab{font-size:13px;padding:10px 4px}
+  #login .brand-top{font-size:17px}
+}
+@media(max-height:620px){
+  #login{padding-top:12px;padding-bottom:14px;gap:10px}
+  #login .auth-head p{display:none}
+  #login .auth-card{margin-block:0;gap:10px;padding-top:16px;padding-bottom:14px}
+  #login .auth-head h1{font-size:20px}
+  #login .auth-field label{margin-bottom:3px}
+  #login .auth-field input{height:44px}
+  #login .btn{height:46px;margin-top:0}
+}
+@media(max-height:480px) and (orientation:landscape){
+  #login .brand-top small,#login .auth-foot{display:none}
+  #login .auth-card{width:min(100%,520px)}
+}
+@media(min-width:900px){
+  #login .brand-top{max-width:480px}
+  #login .auth-card{width:480px}
+  #login .auth-foot{width:480px}
+}
+#login{max-width:none;width:100%;margin:0;box-sizing:border-box}
+#login .brand-top{align-self:center;width:min(100%,460px);max-width:none;box-sizing:border-box;margin:0}
+#login .brand-top .lang-btn{margin-left:auto}
+@media(min-width:900px){#login .brand-top{width:480px}}
 </style>
 </head>
 <body>
 
 <section id="login">
   <div class="brand-top">
-    <span><i class="fa-solid fa-warehouse"></i></span>
-    <div>Bifetindo WMS<small>by Pivotal Indo</small></div>
+    <div>Bifetindo <em>WMS</em><small>by Pivotal Indo</small></div>
     <button class="lang-btn" id="langbtn" style="margin-left:auto" aria-label="Language">
       <i class="fa-solid fa-globe"></i><span id="langcur">ID</span>
     </button>
@@ -954,7 +1072,6 @@ header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;t
         <h1 data-i18n="welcome">Selamat datang</h1>
         <p data-i18n="auth.sub">Kelola gudang, stok 3D, dan pasar B2B dalam satu platform.</p>
       </div>
-      <span class="auth-pill"><i class="fa-solid fa-bolt"></i> B2B</span>
     </div>
 
     <div class="auth-mode" role="tablist">
@@ -1609,7 +1726,7 @@ lelang(){const p=P();if(!p.auc)return lock('lel.locked');
  const seg=`<div class="seg"><button data-lt="aktif" class="${lelTab=='aktif'?'on':''}">${ic('gavel')} ${t('lel.live')}</button><button data-lt="riwayat" class="${lelTab=='riwayat'?'on':''}">${ic('clock-rotate-left')} ${t('lel.history')}</button></div>`;
  const L=AU().filter(a=>lelTab=='aktif'?aucLive(a):!aucLive(a)).sort((a,b)=>b.at-a.at);
  const top=`<div class="row"><span class="mut">${t('lel.count',aucAct(),p.auc)}</span><button class="btn s" data-act="newauc">${ic('plus')}${t('lel.new')}</button></div>`;
- const cards=L.length?L.map(aucCard).join(''):'<div class="card">'+empty('gavel',lelTab=='aktif'?t('lel.empty1'):t('lel.empty2'))+'</div>';
+ const cards=L.length?'<div class="auc-list">'+L.map(aucCard).join('')+'</div>':'<div class="card">'+empty('gavel',lelTab=='aktif'?t('lel.empty1'):t('lel.empty2'))+'</div>';
  return seg+top+cards},
 admin(){if(!isAdmin())return lock('adm.locked');
  const seg=`<div class="seg"><button data-at="bayar" class="${admTab=='bayar'?'on':''}">${ic('receipt')} ${t('adm.tab.pay')}${S.pend.length?' ('+S.pend.length+')':''}</button><button data-at="user" class="${admTab=='user'?'on':''}">${ic('users')} ${t('adm.tab.usr')}</button></div>`;
@@ -1752,7 +1869,7 @@ function render(){$('#ttl').textContent=t(T[tab]);$('#view').innerHTML=V[tab]();
 function go(k){tab=k;render()}
 function pmKill(){if(PM){try{PM.remove()}catch(e){}PM=null;PMK=null}}
 function sheet(h){pmKill();$('#sheetc').innerHTML=h;$('#sheet').classList.remove('hide')}
-function closeSheet(){pmKill();$('#sheet').classList.add('hide')}
+function closeSheet(){pmKill();LVID='';$('#sheet').classList.add('hide')}
 
 /* ======================= PREMIUM: TEKS BARU ======================= */
 const addT=(k,id,en)=>{D[k]=[id,en,en,en,en,en,en,en,en]};
@@ -1824,6 +1941,44 @@ addT('pv.prof','Profil penjual','Seller profile');
 addT('pv.noprof','Penjual belum melengkapi profil perusahaan.','The seller has not completed the company profile.');
 addT('pv.more','Produk lain dari penjual','More from this seller');
 addT('pv.back','Kembali ke produk','Back to product');
+
+addT('lv.live','Lelang Live','Live auction');addT('lv.ended','Lelang Selesai','Auction ended');
+addT('lv.3d','3D View','3D View');addT('lv.orbit','Orbit & Zoom','Orbit & Zoom');
+addT('lv.remain','Sisa Waktu','Time left');addT('lv.bidn','{0} Bid','{0} Bids');
+addT('lv.top','Penawaran Tertinggi Saat Ini','Current Highest Bid');addT('lv.starting','Harga Awal','Starting Price');
+addT('lv.by','Oleh: {0}','By: {0}');addT('lv.you','Kamu','You');addT('lv.part','Peserta','Bidder');
+addT('lv.dep','Uang Jaminan: {0}','Deposit: {0}');
+addT('lv.place','Pasang Bid ({0})','Place Bid ({0})');addT('lv.endbtn','Akhiri Lelang','End Auction');
+addT('lv.docs','Lihat Dokumen & Risalah Lelang','View Documents & Auction Record');
+addT('lv.close','Tutup','Close');addT('lv.ownnote','Ini lelang milikmu. Kamu tidak bisa memasang bid.','This is your auction. You cannot place bids.');
+addT('lv.year','Tahun: {0}','Year: {0}');addT('lv.brand','Merek: {0}','Brand: {0}');addT('lv.cond','Kondisi: {0}','Condition: {0}');
+addT('lv.days','Hari','Days');
+addT('lv.docs.t','Dokumen & Risalah Lelang','Documents & Auction Record');
+addT('lv.photos','Foto','Photos');addT('lv.spec','Spesifikasi','Specifications');
+addT('lv.hist','Riwayat Bid','Bid History');addT('lv.nobids','Belum ada bid.','No bids yet.');
+addT('lv.back','Kembali ke lelang','Back to auction');
+addT('lv.seller','Penjual','Seller');addT('lv.cat','Kategori','Category');addT('lv.condl','Kondisi','Condition');
+addT('lv.brandl','Merek / Manufaktur','Brand / Manufacturer');addT('lv.yearl','Tahun Pembuatan','Year Made');
+addT('lv.locl','Lokasi / Alamat Penyimpanan','Storage Location / Address');
+addT('lv.stepl','Kelipatan bid','Bid increment');addT('lv.startl','Harga awal','Starting price');
+addT('lv.antil','Anti-Sniping','Anti-Sniping');addT('lv.on','Aktif','On');addT('lv.off','Tidak','Off');
+addT('lf.title','Buka Lelang','Start Auction');
+addT('lf.photos','Foto (Maks. 10)','Photos (Max. 10)');addT('lf.add','+ Tambah Foto','+ Add Photos');
+addT('lf.name','Nama Barang Sitaan','Seized Item Name');
+addT('lf.name.ph','Contoh: Mesin Bubut CNC Jinan Industrial / Excavator Komatsu 2020','e.g. Jinan Industrial CNC Lathe / Komatsu Excavator 2020');
+addT('lf.cat','Kategori','Category');addT('lf.cond','Kondisi','Condition');
+addT('lf.brand.ph','Contoh: Komatsu, Caterpillar, Toyota','e.g. Komatsu, Caterpillar, Toyota');addT('lf.year.ph','Contoh: 2018','e.g. 2018');
+addT('lf.loc.ph','Contoh: Gudang Sitaan KPKNL Jakarta II, Sunter','e.g. Seized-goods warehouse, Jakarta II, Sunter');
+addT('lf.desc','Deskripsi & Spesifikasi Barang','Item Description & Specifications');
+addT('lf.desc.ph','Jelaskan tipe, spesifikasi teknis, kelengkapan surat/dokumen...','Describe type, technical specs, completeness of papers/documents...');
+addT('lf.start','Harga awal (Rp)','Starting price (Rp)');addT('lf.step','Kelipatan bid (Rp)','Bid increment (Rp)');
+addT('lf.dur','Durasi Lelang','Auction Duration');addT('lf.ends','Berakhir: {0}','Ends: {0}');
+addT('lf.dep','Uang Jaminan Peserta (Deposit)','Bidder Deposit');addT('lf.dep.a','Nominal uang jaminan (Rp)','Deposit amount (Rp)');
+addT('lf.anti','Fitur Anti-Sniping','Anti-Sniping Feature');addT('lf.anti.d','+5 menit jika ada bid di akhir','+5 minutes if a bid comes in at the end');
+addT('lf.go','Mulai Lelang','Start Auction');
+addT('lf.cats','Mesin & Alat Berat|Kendaraan|Tanah & Bangunan|Elektronik|Perabot & Peralatan Kantor|Lainnya','Heavy Machinery|Vehicles|Land & Buildings|Electronics|Furniture & Office Equipment|Other');
+addT('lf.conds','Berfungsi Baik|Butuh Perbaikan|Rusak Ringan / Suku Cadang','Working Well|Needs Repair|Lightly Damaged / Spare Parts');
+addT('lf.maxph','Maksimal {0} foto.','Maximum {0} photos.');
 addT('adt.std','Iklan biasa','Standard ad');
 addT('adt.gold','Iklan khusus: emas','Featured ad: gold');
 addT('adt.glass','Iklan khusus: kaca transparan','Featured ad: clear glass');
@@ -2022,155 +2177,127 @@ const AU=()=>S.auc||(S.auc=[]);
 const aucLive=a=>!a.done&&a.end>Date.now();
 const aucAct=()=>AU().filter(a=>a.owner===uid&&aucLive(a)).length;
 const left=ms=>{ms=Math.max(0,ms/1000|0);return [ms/3600|0,(ms%3600)/60|0,ms%60].map(n=>String(n).padStart(2,'0')).join(':')};
+const AUCCATS=['Mesin & Alat Berat','Kendaraan','Tanah & Bangunan','Elektronik','Perabot & Peralatan Kantor','Lainnya'];
+const AUCCONDS=['Berfungsi Baik','Butuh Perbaikan','Rusak Ringan / Suku Cadang'];
+const lsplit=(k,i)=>(t(k).split('|')[i])||'';
+let AIMGS=[],ACOND=AUCCONDS[0],ADUR=7,AUCM=1,LVID='',LVIMG=0,LVMODE='live',LVRY=0,LVRX=0,LVZ=1;
+const numOf=id=>+String((document.getElementById(id)||{}).value||'').replace(/\D/g,'')||0;
+const fmtN=n=>Number(n||0).toLocaleString('id-ID');
+const shortRp=n=>(n>=1e9?(+(n/1e9).toFixed(2))+' M':n>=1e6?(+(n/1e6).toFixed(1))+' Jt':n>=1e3?(+(n/1e3).toFixed(0))+' Rb':String(n)).replace('.',',');
+const fmtDT=ms=>new Date(ms).toLocaleString(lang,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+(new Date().getTimezoneOffset()===-420?' WIB':'');
+const leftH=ms=>{ms=Math.max(0,ms/1000|0);const p=n=>String(n).padStart(2,'0');return p(ms/3600|0)+'h '+p((ms%3600)/60|0)+'m '+p(ms%60)+'s'};
+const bigPrice=n=>{const x=rp(n),m=x.match(/^(.*?)((?:\.\d{3}){2})$/);return m?esc(m[1])+'<span class="lv-bl">'+m[2]+'</span>':esc(x)};
+const maskBy=b=>b&&b.uid===uid?t('lv.you'):t('lv.part')+'***'+String(b&&b.uid||'00').slice(-2);
+const aucImgs=a=>(a.imgs&&a.imgs.length?a.imgs:(a.img?[a.img]:[])).filter(imgOk);
+const AUCMAX=()=>cldOn()?10:3;
 
-/* ======================= LELANG: UI BARU ======================= */
-[
-['a.photos','Foto & Dokumen (Maks. 10)','Photos & Documents (Max 10)'],['a.add','Tambah Foto/Dokumen','Add Photo/Document'],
-['a.name','Nama Barang','Item Name'],['a.nameph','Contoh: Mesin Bubut CNC / Excavator Komatsu 2020','e.g. CNC Lathe / Komatsu Excavator 2020'],
-['a.cat','Kategori','Category'],['a.cat1','Mesin & Alat Berat','Machinery & Heavy Equipment'],['a.cat2','Kendaraan','Vehicles'],['a.cat3','Tanah & Properti','Land & Property'],['a.cat4','Elektronik','Electronics'],['a.cat5','Perhiasan & Logam Mulia','Jewelry & Precious Metals'],['a.cat6','Lainnya','Other'],
-['a.cond','Kondisi','Condition'],['a.c1','Berfungsi Baik','Working Well'],['a.c2','Butuh Perbaikan','Needs Repair'],['a.c3','Rusak Ringan / Off','Minor Damage / Off'],
-['a.brand','Merek / Manufaktur','Brand / Manufacturer'],['a.brandph','Contoh: Komatsu, Caterpillar','e.g. Komatsu, Caterpillar'],['a.year','Tahun Pembuatan','Year Made'],
-['a.loc','Lokasi / Alamat Penyimpanan','Storage Location / Address'],['a.locph','Contoh: Gudang Cikarang, Bekasi','e.g. Cikarang Warehouse, Bekasi'],
-['a.desc','Deskripsi & Spesifikasi Barang','Item Description & Specs'],['a.descph','Jelaskan tipe, spesifikasi teknis, kelengkapan surat/dokumen…','Describe type, technical specs, documents…'],
-['a.start','Harga awal (Rp)','Starting price (Rp)'],['a.step','Kelipatan bid (Rp)','Bid increment (Rp)'],
-['a.dur','Durasi Lelang','Auction Duration'],['a.days','{0} Hari','{0} Days'],['a.ends','Berakhir: {0}','Ends: {0}'],
-['a.dep','Uang Jaminan Peserta (Deposit)','Participant Deposit'],['a.depv','Nominal jaminan (Rp)','Deposit amount (Rp)'],
-['a.snipe','Fitur Anti-Sniping','Anti-Sniping'],['a.snipe2','+5 menit jika ada bid di akhir','+5 min if a bid lands at the end'],
-['a.go','Mulai Lelang','Start Auction'],['a.livehd','Lelang Live','Live Auction'],['a.endedhd','Lelang Selesai','Auction Ended'],
-['a.view3d','3D View','3D View'],['a.orbit','Orbit & Zoom','Orbit & Zoom'],['a.remainl','Sisa Waktu:','Time Left:'],['a.bidsn','{0} Bid','{0} Bids'],
-['a.top','Penawaran Tertinggi Saat Ini','Current Highest Bid'],['a.startp','Harga Awal (belum ada bid)','Starting Price (no bids yet)'],
-['a.by','Oleh: {0}','By: {0}'],['a.you','Kamu','You'],['a.depinfo','Uang Jaminan: {0}','Deposit: {0}'],['a.place','Pasang Bid ({0})','Place Bid ({0})'],
-['a.watch','Pantau / Tonton','Watch'],['a.watching','Dipantau','Watching'],['a.docs','Dokumen & Risalah','Documents & Minutes'],['a.docs2','Dokumen & Risalah Lelang','Auction Documents & Minutes'],
-['a.risalah','Risalah Penawaran','Bid History'],['a.nobids','Belum ada penawaran','No bids yet'],['a.specs','Spesifikasi','Specifications'],
-['a.lot','Lot #{0}','Lot #{0}'],['a.tahun','Tahun: {0}','Year: {0}'],['a.merek','Merek: {0}','Brand: {0}'],['a.kond','Kondisi: {0}','Condition: {0}'],
-['a.anti','Anti-Sniping','Anti-Sniping'],['a.close','Tutup','Close'],['a.maxph','Maksimal {0} foto','Maximum {0} photos']
-].forEach(r=>addT(r[0],r[1],r[2]));
+function aucForm(){AIMGS=[];ACOND=AUCCONDS[0];ADUR=7;
+ sheet(`<h2>${t('lf.title')}</h2>
+ <div><label>${t('lf.photos')}</label><div class="a-ph"><label class="aup" for="aimg">${ic('camera')}<span>${t('lf.add')}</span></label><div class="a-thumbs" id="aprev"></div></div><input type="file" id="aimg" accept="image/*" multiple class="hide"></div>
+ <div><label>${t('lf.name')}</label><input type="text" id="f1" maxlength="120" placeholder="${esc(t('lf.name.ph'))}" autocapitalize="words" spellcheck="false"></div>
+ <div><label>${t('lf.cat')}</label><select id="acat">${AUCCATS.map((c,k)=>`<option value="${esc(c)}">${esc(lsplit('lf.cats',k)||c)}</option>`).join('')}</select></div>
+ <div><label>${t('lf.cond')}</label><div class="chips" id="kcw">${AUCCONDS.map((c,k)=>`<button type="button" data-kc="${esc(c)}" class="${k==0?'on':''}">${esc(lsplit('lf.conds',k)||c)}</button>`).join('')}</div></div>
+ <div class="g2"><div><label>${t('lv.brandl')}</label><input type="text" id="abr" maxlength="60" placeholder="${esc(t('lf.brand.ph'))}" spellcheck="false"></div><div><label>${t('lv.yearl')}</label><input type="text" id="ayr" maxlength="8" inputmode="numeric" placeholder="${esc(t('lf.year.ph'))}"></div></div>
+ <div><label>${t('lv.locl')}</label><input type="text" id="aloc" maxlength="140" placeholder="${esc(t('lf.loc.ph'))}" spellcheck="false"></div>
+ <div><label>${t('lf.desc')}</label><textarea id="f2" rows="3" maxlength="500" placeholder="${esc(t('lf.desc.ph'))}" spellcheck="false"></textarea><div class="mut" style="text-align:right;font-size:11.5px" id="dcnt">0/500</div></div>
+ <div class="g2"><div><label>${t('lf.start')}</label><input type="text" id="aucS" inputmode="numeric" placeholder="150.000.000"></div><div><label>${t('lf.step')}</label><input type="text" id="aucK" inputmode="numeric" placeholder="5.000.000"></div></div>
+ <div><label>${t('lf.dur')}</label><div class="chips" id="dcw">${[3,7,14,30].map(d=>`<button type="button" data-dc="${d}" class="${d==7?'on':''}">${d} ${t('lv.days')}</button>`).join('')}</div><div class="mut" id="aucEnd" style="margin-top:6px"></div></div>
+ <div class="row fld"><div><b>${t('lf.dep')}</b></div><label class="tg"><input type="checkbox" id="adep"><b></b></label></div>
+ <div id="adepw" class="hide"><label>${t('lf.dep.a')}</label><input type="text" id="adepa" inputmode="numeric" placeholder="50.000.000"></div>
+ <div class="row fld"><div><b>${t('lf.anti')}</b><div class="mut" style="font-size:12px">${t('lf.anti.d')}</div></div><label class="tg"><input type="checkbox" id="aanti"><b></b></label></div>
+ <button class="btn" data-act="saveauc">${ic('gavel')}${t('lf.go')}</button><button class="btn g" data-act="close">${t('f.cancel')}</button>`);
+ aucEndTxt()}
+function aucEndTxt(){const e=document.getElementById('aucEnd');if(e)e.textContent=t('lf.ends',fmtDT(Date.now()+ADUR*864e5))}
+function aucThumbs(){const b=document.getElementById('aprev');if(!b)return;
+ b.innerHTML=AIMGS.map((u,k)=>`<div class="ath"><img src="${esc(cldImg(u,200))}" alt=""><button type="button" data-rmi="${k}" aria-label="x">&times;</button></div>`).join('')}
 
-let AIMGS=[];const AINC={},AVS={};
-const avs=id=>AVS[id]||(AVS[id]={ry:0,z:1,man:0,drag:0});
-const gv=id=>{const e=document.getElementById(id);return e?e.value:''};
-const aucImgs=a=>(a.imgs||[]).filter(imgOk);
-const aucAmt=(a,k)=>a.bids.length?a.cur+k*a.step:a.start+(k-1)*a.step;
-const lotNo=a=>String(AU().slice().sort((x,y)=>x.at-y.at).findIndex(z=>z.id===a.id)+1).padStart(3,'0');
-const mShort=n=>{const f=(x,u)=>'Rp '+(+x.toFixed(1)).toString().replace('.',',')+' '+u;return n>=1e9?f(n/1e9,'M'):n>=1e6?f(n/1e6,'Jt'):n>=1e3?f(n/1e3,'Rb'):'Rp '+n};
-const rpBig=n=>{const g=Number(n).toLocaleString('id-ID').split('.');return g.length>=3?'Rp '+g.slice(0,-2).join('.')+'<span class="bl">.'+g.slice(-2).join('.')+'</span>':rp(n)};
-const maskN=b=>{if(b.uid===uid)return t('a.you');const n=String(b.by||'User');return n.length>6?n.slice(0,4)+'***'+n.slice(-2):n[0]+'***'+n.slice(-1)};
-const pad2=n=>String(n).padStart(2,'0');
-const leftX=ms=>{const s=Math.max(0,ms/1000|0),d=s/86400|0;return (d?d+'d ':'')+pad2((s%86400)/3600|0)+'h '+pad2((s%3600)/60|0)+'m '+pad2(s%60)+'s'};
-const endTxt=d=>new Date(Date.now()+d*864e5).toLocaleString(lang,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const wList=()=>{try{return JSON.parse(localStorage.getItem('aucw')||'[]')}catch(e){return[]}};
-const isWatch=id=>wList().indexOf(id)>-1;
-function toggleWatch(id){try{let w=wList();w=w.indexOf(id)>-1?w.filter(z=>z!==id):w.concat(id);localStorage.setItem('aucw',JSON.stringify(w.slice(-50)))}catch(e){}}
+function aucCard(a){const own=a.owner===uid,live=aucLive(a),n=a.bids.length,im=aucImgs(a)[0];
+ return `<div class="card auc-c" data-av="${esc(a.id)}" role="button" tabindex="0">
+  <div class="auc-th">${im?`<img src="${esc(cldImg(im,260))}" alt="" loading="lazy">`:ic('gavel')}</div>
+  <div class="auc-b"><b class="auc-t">${esc(a.t)}</b>
+   <small class="mut">${ic('location-dot')} ${esc(a.loc||a.ownerName||'')}</small>
+   <div class="auc-p">${rp(a.cur)}</div>
+   <div class="auc-m">${live?`<span class="pill amber" data-end="${a.end}">${ic('clock')} ${left(a.end-Date.now())}</span>`:`<span class="pill violet">${t('lel.done')}</span>`}<span class="pill blue">${t('lv.bidn',n)}</span>${own?`<span class="tag">${t('lel.mine')}</span>`:''}</div></div></div>`}
 
-function avHTML(a){
- const im=aucImgs(a),n=im.length,s=avs(a.id),r=n>2?Math.round(75/Math.tan(Math.PI/n))+14:n==2?2:0;
- const ph=n?im.map((u,i)=>`<img class="av-ph" src="${esc(cldImg(u,500))}" alt="" loading="lazy" draggable="false" style="transform:rotateY(${(i*360/n).toFixed(2)}deg) translateZ(${r}px)">`).join(''):'<div class="av-ph">'+ic('gavel')+'</div>';
- const ch=[];if(a.yr)ch.push(t('a.tahun',a.yr));if(a.brand)ch.push(t('a.merek',a.brand));if(a.cond)ch.push(t('a.kond',t(a.cond)));
- const pos=['left:10px;top:62px','right:10px;top:92px','left:10px;top:112px'];
- return `<div class="av" data-av="${a.id}" data-n="${n}">
- <div class="av-grid"></div>
- <div class="av-st" style="transform:scale(${s.z}) rotateX(-12deg) rotateY(${s.ry}deg)"><div class="av-pl"></div>${ph}</div>
- ${ch.slice(0,3).map((c,i)=>`<div class="av-ch" style="${pos[i]}">${esc(c)}</div>`).join('')}
- <div class="av-b st" style="left:10px;top:10px">${ic('cube')} ${t('a.view3d')}</div>
- <button class="av-b${s.man?' on':''}" data-lv="man" data-av-man="1" style="left:10px;bottom:10px">${ic('rotate')} ${t('a.orbit')}</button>
- <button class="av-b" data-lv="full" style="right:10px;bottom:10px;padding:10px 12px" aria-label="fullscreen">${ic('expand')}</button>
-</div>`}
-
-function aucCard(a){
- const own=a.owner===uid,live=aucLive(a),k=AINC[a.id]||1,lb=a.bids[a.bids.length-1],amt=aucAmt(a,k),w=isWatch(a.id);
- const tags=(a.cat?'<span class="tag i">'+esc(t(a.cat))+'</span>':'')+(a.cond?'<span class="tag">'+esc(t(a.cond))+'</span>':'')+'<span class="tag w">'+t('a.lot',lotNo(a))+'</span>'+(a.anti?'<span class="tag w">'+ic('stopwatch')+' '+t('a.anti')+'</span>':'');
- let act='';
- if(live&&own)act=`<button class="btn g" data-act="endauc" data-id="${a.id}">${ic('flag-checkered')}${t('lel.end')}</button>`;
- else if(live)act=`<div class="g3">${[1,2,5].map(m=>`<button class="chp${k==m?' on':''}" data-lv="inc" data-id="${a.id}" data-k="${m}">+ ${mShort(a.step*m)}</button>`).join('')}</div>
-  <button class="btn" data-act="bid" data-id="${a.id}" data-amt="${amt}">${ic('gavel')}<span>${t('a.place',rp(amt))}</span></button>`;
- else act=`<div>${lb?ic('trophy')+' '+t('lel.winner',esc(maskN(lb)),rp(a.cur)):ic('circle-xmark')+' '+t('lel.nobid')}</div>`;
- return `<div class="card aucc" data-aid="${a.id}">
- <div class="lv-h"><span>${t(live?'a.livehd':'a.endedhd')}</span>${live?'<i class="fa-solid fa-tower-broadcast"></i>':''}${own?'<span class="tag" style="margin-left:auto">'+t('lel.mine')+'</span>':''}</div>
- ${avHTML(a)}
- <div class="aucT">${esc(a.t)}</div>
- <div class="aaw">${tags}</div>
- ${a.loc?`<div class="mut">${ic('location-dot')} ${esc(a.loc)}</div>`:''}
- <div class="row" style="margin:10px 0 6px"><span class="cd">${ic('clock')} ${t('a.remainl')} <b ${live?`data-end="${a.end}" data-f="x"`:''}>${live?leftX(a.end-Date.now()):t('lel.done')}</b></span><span class="bdg">${t('a.bidsn',a.bids.length)}</span></div>
- <div class="mut" style="margin-top:6px">${t(a.bids.length?'a.top':'a.startp')}</div>
- <div class="apr">${rpBig(a.cur)}</div>
- <div class="row" style="flex-wrap:wrap;margin:2px 0 10px"><span class="mut">${lb?t('a.by',esc(maskN(lb))):'&nbsp;'}</span>${a.dep?`<span class="mut">${t('a.depinfo','<b style="color:#60a5fa">'+rp(a.dep)+'</b>')}</span>`:''}</div>
- ${a.d?`<div class="mut" style="margin-bottom:10px">${esc(a.d.length>140?a.d.slice(0,140)+'…':a.d)}</div>`:''}
- ${act}
- <div class="g2" style="margin-top:8px">${live?`<button class="btn g s${w?' on':''}" data-lv="watch" data-id="${a.id}">${ic('eye')} <span>${t(w?'a.watching':'a.watch')}</span></button>`:'<span></span>'}<button class="btn g s" data-lv="docs" data-id="${a.id}">${ic('file-lines')} ${t('a.docs')}</button></div>
-</div>`}
-
-function aucDocs(id){const a=AU().find(x=>x.id===id);if(!a)return;const im=aucImgs(a);
- const row=(l,v)=>v?`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="mut">${l}</span><b style="text-align:right">${esc(v)}</b></div>`:'';
- sheet(`<h2>${ic('file-lines')} ${t('a.docs2')}</h2><div class="aucT" style="margin:0">${esc(a.t)}</div>
- ${im.length?`<div class="ath">${im.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img class="aim" src="${esc(cldImg(u,300))}" alt=""></a>`).join('')}</div>`:''}
- <div class="card" style="background:var(--field)"><h3>${ic('list-check')} ${t('a.specs')}</h3>${row(t('a.cat'),a.cat?t(a.cat):'')}${row(t('a.cond'),a.cond?t(a.cond):'')}${row(t('a.brand'),a.brand)}${row(t('a.year'),a.yr)}${row(t('a.loc'),a.loc)}${row(t('a.start'),rp(a.start))}${row(t('a.step'),rp(a.step))}${a.dep?row(t('a.dep'),rp(a.dep)):''}${a.anti?row(t('a.snipe'),t('a.snipe2')):''}</div>
- ${a.d?`<div class="card" style="background:var(--field)"><h3>${ic('align-left')} ${t('a.desc')}</h3><div class="mut" style="white-space:pre-wrap">${esc(a.d)}</div></div>`:''}
- <div class="card" style="background:var(--field)"><h3>${ic('scroll')} ${t('a.risalah')}</h3>${a.bids.length?a.bids.slice().reverse().map((b,i)=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="mut">${i+1}. ${esc(maskN(b))} · ${new Date(b.at).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><b>${rp(b.a)}</b></div>`).join(''):`<div class="mut">${t('a.nobids')}</div>`}</div>
- <button class="btn g" data-act="close">${t('a.close')}</button>`)}
-
-function avThumbs(busy){const b=$('#athumbs');if(!b)return;const mx=cldOn()?10:3;
- b.innerHTML=`<label for="aimg" class="aadd">${busy?ic('spinner')+' '+t('cl.upl'):ic('camera')+'<br>+ '+t('a.add')+'<br><span class="mut">'+AIMGS.length+'/'+mx+'</span>'}</label>`+AIMGS.map((u,i)=>`<div class="im"><img class="aim" src="${esc(cldImg(u,200))}" alt=""><button type="button" data-lv="armimg" data-i="${i}">✕</button></div>`).join('')}
-
-function aucForm(){AIMGS=[];
- sheet(`<h2>${t('lel.new')}</h2>
- <div><label>${t('a.photos')}</label><div class="ath" id="athumbs"></div><input type="file" id="aimg" accept="image/*" multiple hidden></div>
- <div><label>${t('a.name')}</label><input type="text" id="f1" placeholder="${esc(t('a.nameph'))}" autocorrect="off" autocapitalize="words" spellcheck="false"></div>
- <div><label>${t('a.cat')}</label><select id="fcat">${[1,2,3,4,5,6].map(i=>`<option value="a.cat${i}">${t('a.cat'+i)}</option>`).join('')}</select></div>
- <div><label>${t('a.cond')}</label><div class="chps">${[1,2,3].map(i=>`<button type="button" class="chp${i==1?' on':''}" data-ac="cond" data-v="a.c${i}">${t('a.c'+i)}</button>`).join('')}</div></div>
- <div class="g2"><div><label>${t('a.brand')}</label><input type="text" id="fbr" placeholder="${esc(t('a.brandph'))}" autocapitalize="words" spellcheck="false"></div><div><label>${t('a.year')}</label><input type="text" id="fyr" inputmode="numeric" maxlength="4" placeholder="2018"></div></div>
- <div><label>${t('a.loc')}</label><input type="text" id="floc" placeholder="${esc(t('a.locph'))}" autocapitalize="words" spellcheck="false"></div>
- <div><label class="row"><span>${t('a.desc')}</span><span class="mut" id="fcnt">0/500</span></label><textarea id="f2" rows="3" maxlength="500" placeholder="${esc(t('a.descph'))}" autocorrect="off" spellcheck="false"></textarea></div>
- <div class="g2"><div><label>${t('a.start')}</label><input type="number" id="f3" inputmode="numeric" placeholder="150000000"></div><div><label>${t('a.step')}</label><input type="number" id="f4" inputmode="numeric" placeholder="5000000"></div></div>
- <div><label>${t('a.dur')}</label><div class="chps">${[3,7,14,30].map(d=>`<button type="button" class="chp${d==7?' on':''}" data-ac="dur" data-v="${d}">${t('a.days',d)}</button>`).join('')}</div><div class="mut" id="fend" style="margin-top:6px">${t('a.ends',endTxt(7))}</div></div>
- <div class="row"><b>${t('a.dep')}</b><label class="tg"><input type="checkbox" id="fdep"><b></b></label></div>
- <div id="fdepw" class="hide"><label>${t('a.depv')}</label><input type="number" id="fdepv" inputmode="numeric" placeholder="50000000"></div>
- <div class="row"><div><b>${t('a.snipe')}</b><div class="mut">${t('a.snipe2')}</div></div><label class="tg"><input type="checkbox" id="fsn"><b></b></label></div>
- <button class="btn" data-act="saveauc">${ic('gavel')}${t('a.go')}</button><button class="btn g" data-act="close">${t('f.cancel')}</button>`);
- avThumbs()}
-
-/* viewer 3D: auto-putar, geser untuk orbit, cubit/scroll untuk zoom */
-const AP=new Map();let avPd=0,avT=0;
-function avMan(el,v){avs(el.dataset.av).man=v;const b=el.querySelector('[data-av-man]');if(b)b.classList.toggle('on',!!v)}
-(function avLoop(){avT+=.016;document.querySelectorAll('.av').forEach(el=>{const s=avs(el.dataset.av),n=+el.dataset.n;
- if(!s.man&&!s.drag)s.ry=n>1?(s.ry+.25)%360:Math.sin(avT*.8)*28;
- const st=el.querySelector('.av-st');if(st)st.style.transform=`scale(${s.z}) rotateX(-12deg) rotateY(${s.ry}deg)`});requestAnimationFrame(avLoop)})();
-addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.av');if(!el||e.target.closest('.av-b'))return;
- AP.set(e.pointerId,{el,x:e.clientX,y:e.clientY});avs(el.dataset.av).drag=1;avMan(el,1);
- if(AP.size==2){const p=[...AP.values()];avPd=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
-addEventListener('pointermove',e=>{const p=AP.get(e.pointerId);if(!p)return;const s=avs(p.el.dataset.av),dx=e.clientX-p.x;p.x=e.clientX;p.y=e.clientY;
- if(AP.size==2){const q=[...AP.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);if(avPd)s.z=Math.min(2.2,Math.max(.6,s.z*d/avPd));avPd=d}
- else{s.ry+=dx*.6}});
-const avUp=e=>{const p=AP.get(e.pointerId);if(!p)return;AP.delete(e.pointerId);avPd=0;if(!AP.size)avs(p.el.dataset.av).drag=0};
-addEventListener('pointerup',avUp);addEventListener('pointercancel',avUp);
-addEventListener('wheel',e=>{const el=e.target.closest&&e.target.closest('.av');if(!el)return;e.preventDefault();const s=avs(el.dataset.av);s.z=Math.min(2.2,Math.max(.6,s.z*(e.deltaY<0?1.08:.92)));avMan(el,1)},{passive:false});
-
-document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
- if(x=q('[data-ac]')){x.parentNode.querySelectorAll('[data-ac]').forEach(c=>c.classList.toggle('on',c===x));
-  if(x.dataset.ac=='dur'){const f=$('#fend');if(f)f.textContent=t('a.ends',endTxt(+x.dataset.v))}return}
- if(x=q('[data-lv]')){const id=x.dataset.id,m=x.dataset.lv;
-  if(m=='armimg'){AIMGS.splice(+x.dataset.i,1);avThumbs();return}
-  if(m=='inc'){const k=+x.dataset.k;AINC[id]=k;const a=AU().find(z=>z.id===id),card=x.closest('.aucc');if(!a||!card)return;
-   card.querySelectorAll('[data-lv=inc]').forEach(c=>c.classList.toggle('on',c===x));
-   const amt=aucAmt(a,k),b=card.querySelector('[data-act=bid]');if(b){b.dataset.amt=amt;b.querySelector('span').textContent=t('a.place',rp(amt))}return}
-  if(m=='man'){const el=x.closest('.av');avMan(el,avs(el.dataset.av).man?0:1);return}
-  if(m=='full'){const el=x.closest('.av'),fs=document.fullscreenElement||document.webkitFullscreenElement;
-   if(fs)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-   else if(el.requestFullscreen||el.webkitRequestFullscreen)(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
-   else el.classList.toggle('full');return}
-  if(m=='watch'){toggleWatch(id);x.classList.toggle('on',isWatch(id));x.querySelector('span').textContent=t(isWatch(id)?'a.watching':'a.watch');return}
-  if(m=='docs')return aucDocs(id)}});
-document.addEventListener('input',e=>{if(e.target.id==='f2'){const c=$('#fcnt');if(c)c.textContent=e.target.value.length+'/500'}});
+function aucOpen(id){LVID=id;LVIMG=0;AUCM=1;LVRY=0;LVRX=0;LVZ=1;aucRender()}
+function aucRender(){
+ const a=AU().find(x=>x.id===LVID);if(!a){LVID='';return closeSheet()}
+ LVMODE='live';
+ const live=aucLive(a),own=a.owner===uid,n=a.bids.length,lb=a.bids[n-1],imgs=aucImgs(a),idx=Math.min(LVIMG,Math.max(0,imgs.length-1)),im=imgs[idx];
+ const floor=n?a.cur:a.start-a.step,next=floor+a.step*AUCM;
+ const chips=[1,2,5].map(m=>`<button class="lv-chip${AUCM==m?' on':''}" data-ac="${m}">+ Rp ${shortRp(a.step*m)}</button>`).join('');
+ const cat=a.cat?esc(lsplit('lf.cats',AUCCATS.indexOf(a.cat))||a.cat):'';
+ const cond=a.cond?esc(lsplit('lf.conds',AUCCONDS.indexOf(a.cond))||a.cond):'';
+ const tr=`perspective(700px) rotateY(${LVRY}deg) rotateX(${LVRX}deg) scale(${LVZ})`;
+ const sc=document.getElementById('sheet'),top=sc?sc.scrollTop:0,top2=(document.getElementById('sheetc')||{}).scrollTop||0;
+ sheet(`<div class="lv-head"><h2>${live?t('lv.live')+'<i class="lv-dot"></i>':t('lv.ended')}</h2><button class="btn g s" data-act="close" style="width:auto">${t('lv.close')}</button></div>
+ <div class="lv-stage" data-stage>
+  <div class="lv-floor"></div><div class="lv-plat"></div>
+  <div class="lv-obj">${im?`<img id="lvimg" src="${esc(cldImg(im,900))}" alt="" style="transform:${tr}">`:`<div class="lv-ph">${ic('cube')}</div>`}</div>
+  <span class="lv-tag">${ic('cube')} ${t('lv.3d')}</span>
+  ${a.year?`<span class="lv-lb l1">${t('lv.year',esc(a.year))}</span>`:''}${a.brand?`<span class="lv-lb l2">${t('lv.brand',esc(a.brand))}</span>`:''}${cond?`<span class="lv-lb r1">${t('lv.cond',cond)}</span>`:''}
+  <button class="lv-ctl lv-orb" data-act="auczoom">${ic('rotate')} ${t('lv.orbit')}</button>
+  <button class="lv-ctl lv-fs" data-fs="1" aria-label="fullscreen">${ic('expand')}</button>
+ </div>
+ ${imgs.length>1?`<div class="lv-th">${imgs.map((u,k)=>`<button data-ai="${k}" class="${k==idx?'on':''}"><img src="${esc(cldImg(u,140))}" alt=""></button>`).join('')}</div>`:''}
+ <div class="lv-info">
+  <h3 class="lv-title">${esc(a.t)}</h3>
+  <div class="lv-tags">${cat?`<span class="lv-pill gold">${ic('award')} ${cat}</span>`:''}</div>
+  ${a.loc?`<div class="lv-loc">${ic('location-dot')} ${esc(a.loc)}</div>`:''}
+  <div class="lv-row">${live?`<span class="lv-time">${ic('clock')} ${t('lv.remain')}: <b id="lvt">${leftH(a.end-Date.now())}</b></span>`:`<span class="lv-time off">${ic('flag-checkered')} ${t('lel.done')}</span>`}<span class="lv-pill blue">${t('lv.bidn',n)}</span></div>
+  <div class="mut">${n?t('lv.top'):t('lv.starting')}</div>
+  <div class="lv-price">${bigPrice(a.cur)}</div>
+  <div class="lv-sub"><span>${n?t('lv.by',esc(maskBy(lb))):''}</span>${a.dep&&a.depAmt?`<span>${t('lv.dep','<b class="lv-bl">'+rp(a.depAmt)+'</b>')}</span>`:''}</div>
+  ${live&&!own?`<div class="lv-chips">${chips}</div><button class="btn" data-act="aucbid" data-id="${esc(a.id)}">${ic('gavel')}${t('lv.place',rp(next))}</button>`
+   :live&&own?`<div class="card pv-note">${ic('circle-info')} ${t('lv.ownnote')}</div><button class="btn" data-act="endauc" data-id="${esc(a.id)}">${ic('flag-checkered')}${t('lv.endbtn')}</button>`
+   :`<div class="card lv-win">${lb?ic('trophy')+' '+t('lel.winner',esc(maskBy(lb)),rp(a.cur)):ic('circle-xmark')+' '+t('lel.nobid')}</div>`}
+  <button class="btn g" data-act="aucdocs">${ic('file-lines')}${t('lv.docs')}</button>
+ </div>`);
+ if(sc)sc.scrollTop=top;const c2=document.getElementById('sheetc');if(c2)c2.scrollTop=top2}
+function aucRefresh(){if(LVID&&LVMODE=='live'&&document.getElementById('sheet')&&!document.getElementById('sheet').classList.contains('hide'))aucRender()}
+function aucDocs(){
+ const a=AU().find(x=>x.id===LVID);if(!a)return;LVMODE='docs';
+ const imgs=aucImgs(a),row=(k,v)=>v?`<div class="kv"><span>${k}</span><b>${v}</b></div>`:'';
+ const cat=a.cat?esc(lsplit('lf.cats',AUCCATS.indexOf(a.cat))||a.cat):'',cond=a.cond?esc(lsplit('lf.conds',AUCCONDS.indexOf(a.cond))||a.cond):'';
+ const bids=a.bids.slice().reverse().slice(0,20);
+ sheet(`<h2>${t('lv.docs.t')}</h2><b>${esc(a.t)}</b>
+  ${imgs.length?`<div class="d-grid">${imgs.map((u,k)=>`<img src="${esc(cldImg(u,360))}" alt="" data-fs="${k}">`).join('')}</div>`:''}
+  ${a.d?`<div class="card" style="white-space:pre-wrap;font-size:13.5px">${esc(a.d)}</div>`:''}
+  <div class="card pv-prof"><h3 style="margin:0;font-size:14px">${t('lv.spec')}</h3>
+   ${row(t('lv.cat'),cat)}${row(t('lv.condl'),cond)}${row(t('lv.brandl'),esc(a.brand||''))}${row(t('lv.yearl'),esc(a.year||''))}${row(t('lv.locl'),esc(a.loc||''))}
+   ${row(t('lv.startl'),rp(a.start))}${row(t('lv.stepl'),rp(a.step))}${a.dep&&a.depAmt?row(t('lf.dep'),rp(a.depAmt)):''}
+   ${row(t('lv.antil'),a.anti?t('lv.on')+' (+5 mnt)':t('lv.off'))}${row(t('lv.seller'),esc((a.sp&&a.sp.nama)||a.ownerName||''))}</div>
+  <div class="card"><h3 style="margin:0 0 6px;font-size:14px">${t('lv.hist')}</h3>${bids.length?bids.map(b=>`<div class="mv-row" style="grid-template-columns:minmax(0,1fr) auto"><div class="mv-m"><b>${esc(maskBy(b))}</b><small>${fmtDT(b.at)}</small></div><b>${rp(b.a)}</b></div>`).join(''):`<div class="mut">${t('lv.nobids')}</div>`}</div>
+  <button class="btn g" data-act="aucback">${ic('arrow-left')}${t('lv.back')}</button>`)}
+async function aucBid(id){
+ const ref=db.doc('auctions/'+id);
+ try{await db.runTransaction(async tt=>{
+   const au=(await tt.get(ref)).data();
+   if(!au||au.done||au.end<=Date.now())throw Error(t('e.ended'));
+   if(au.owner===uid)throw Error(t('e.own'));
+   const floor=au.bids.length?au.cur:au.start-au.step,amt=floor+au.step*AUCM;
+   const up={cur:amt,bids:firebase.firestore.FieldValue.arrayUnion({by:user,uid,a:amt,at:Date.now()})};
+   if(au.anti&&au.end-Date.now()<=300000)up.end=au.end+300000;
+   tt.update(ref,up)});
+   toast(t('t.bidok'));AUCM=1}catch(e){fe(e)}}
+function aucFull(k){const a=AU().find(x=>x.id===LVID);if(!a)return;const u=aucImgs(a)[k==null||k===''||isNaN(k)?LVIMG:+k];if(!u)return;
+ const o=document.createElement('div');o.id='fsv';o.innerHTML=`<img src="${esc(cldImg(u,1600))}" alt=""><button class="fsv-x" aria-label="x">&times;</button>`;
+ let z=1;o.onclick=e=>{if(e.target.tagName=='IMG'){z=z>1?1:2.2;e.target.style.transform='scale('+z+')'}else o.remove()};document.body.appendChild(o)}
+setInterval(()=>{const e=document.getElementById('lvt');if(!e||!LVID||LVMODE!='live')return;const a=AU().find(x=>x.id===LVID);if(!a)return;const m=a.end-Date.now();if(m<=0)return aucRender();e.textContent=leftH(m)},1000);
+(()=>{let drag=null;
+ document.addEventListener('pointerdown',e=>{const st=e.target.closest('[data-stage]');if(!st||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ry:LVRY,rx:LVRX}});
+ document.addEventListener('pointermove',e=>{if(!drag)return;const im=document.getElementById('lvimg');if(!im)return;
+  LVRY=Math.max(-40,Math.min(40,drag.ry+(e.clientX-drag.x)*.35));LVRX=Math.max(-14,Math.min(14,drag.rx-(e.clientY-drag.y)*.15));
+  im.style.transform=`perspective(700px) rotateY(${LVRY}deg) rotateX(${LVRX}deg) scale(${LVZ})`});
+ const up=()=>{drag=null};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 document.addEventListener('change',async e=>{const el=e.target;
- if(el.id==='fdep'){const w=$('#fdepw');if(w)w.classList.toggle('hide',!el.checked);return}
- if(el.id!=='aimg')return;
- const fs=[...el.files];el.value='';const mx=cldOn()?10:3;
- for(const f of fs){if(AIMGS.length>=mx){toast(t('a.maxph',mx));break}
-  UPL++;avThumbs(1);
-  try{AIMGS.push(await uploadImg(f,1200,cldOn()?380000:140000,'lelang'))}
-  catch(x){toast(t(cldOn()?'cl.fail':'pm.imgfail'))}
-  finally{UPL--}}
- avThumbs()});
-
+ if(el.id==='aimg'){const files=[...(el.files||[])];el.value='';const room=AUCMAX()-AIMGS.length;
+  if(files.length>room)toast(t('lf.maxph',AUCMAX()));
+  for(const f of files.slice(0,Math.max(0,room))){UPL++;try{AIMGS.push(await uploadImg(f,1400,250000,'lelang'));aucThumbs()}catch(x){toast(t(cldOn()?'cl.fail':'pm.imgfail'))}finally{UPL--}}}
+ if(el.id==='adep'){const w=document.getElementById('adepw');if(w)w.classList.toggle('hide',!el.checked)}});
+document.addEventListener('input',e=>{const el=e.target;
+ if(['aucS','aucK','adepa'].includes(el.id)){const d=el.value.replace(/\D/g,'');el.value=d?fmtN(+d):''}
+ if(el.id==='f2'){const c=document.getElementById('dcnt');if(c&&document.getElementById('aucS'))c.textContent=el.value.length+'/500'}});
 
 /* ======================= LOKASI: UTIL ======================= */
 let LOCIMG='';
@@ -2220,7 +2347,7 @@ function sync(u){uid=u.uid;mail=(u.email||'').toLowerCase();user=u.displayName||
  db.collection('payments').where('uid','==',uid).onSnapshot(q=>{S.tx=ids(q).sort((a,b)=>a.at-b.at);ui()},fe),
  db.collection('items').orderBy('at','desc').limit(100).onSnapshot(q=>{S.market=ids(q);S.items=S.market.filter(i=>i.owner===uid);ui()},fe),
  db.collection('ads').orderBy('at','desc').limit(100).onSnapshot(q=>{S.sponsor=ids(q);S.ads=S.sponsor.filter(a=>a.owner===uid);ui()},fe),
- db.collection('auctions').orderBy('at','desc').limit(100).onSnapshot(q=>{S.auc=ids(q);ui()},fe),
+ db.collection('auctions').orderBy('at','desc').limit(100).onSnapshot(q=>{S.auc=ids(q);aucRefresh();ui()},fe),
  db.collection('gudang_warehouses').where('memberUids','array-contains',uid).onSnapshot(q=>{
   S.wh=q.docs.map(d=>{const r=d.data();let c={};try{c=JSON.parse(r.cfgStr||'{}')}catch(e){}
    return{id:d.id,name:r.name||'Gudang',role:((r.members||{})[uid]||{}).role||'karyawan',loc:r.loc||null,racks:+c.racks||0,items:Object.keys(r.items||{}).length,at:r.createdAt&&r.createdAt.toMillis?r.createdAt.toMillis():0}}).sort((a,b)=>a.at-b.at);ui()},()=>{})];
@@ -2326,6 +2453,13 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('[data-copy]')){navigator.clipboard&&navigator.clipboard.writeText(x.dataset.copy).then(()=>toast(t('t.copied')));return}
+ if((x=q('[data-av]'))&&!q('button,a')){aucOpen(x.dataset.av);return}
+ if(x=q('[data-kc]')){ACOND=x.dataset.kc;document.querySelectorAll('#kcw button').forEach(b=>b.classList.toggle('on',b===x));return}
+ if(x=q('[data-dc]')){ADUR=+x.dataset.dc;document.querySelectorAll('#dcw button').forEach(b=>b.classList.toggle('on',b===x));aucEndTxt();return}
+ if(x=q('[data-rmi]')){AIMGS.splice(+x.dataset.rmi,1);aucThumbs();return}
+ if(x=q('[data-ac]')){AUCM=+x.dataset.ac;aucRender();return}
+ if(x=q('[data-ai]')){LVIMG=+x.dataset.ai;aucRender();return}
+ if(x=q('[data-fs]')){aucFull(x.dataset.fs);return}
  if((x=q('[data-pv]'))&&!q('button,a')){pvOpen(x.dataset.pv);return}
  if(x=q('[data-rf]')){RF=x.dataset.rf;render();return}
  if(x=q('[data-lang]')){setLang(x.dataset.lang);closeSheet();return}
@@ -2348,7 +2482,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('[data-act]')){const a=x.dataset.act,v=id=>($('#'+id)||{}).value;
   if(a=='close')return closeSheet();
   if(a=='newitem')return itemForm();
-  if(a=='pvprof')return pvProf(x.dataset.id);if(a=='pvback')return pvOpen(x.dataset.id);if(a=='pvbuy')return pvSend(x.dataset.id,true);if(a=='pvwa')return pvSend(x.dataset.id,false);if(a=='pvsetwa'){const n=waNum((S.prof||{}).kontak);if(!n)return toast(t('pv.nopro'));db.collection('items').doc(x.dataset.id).update({wa:n}).then(()=>{toast(t('pv.saved'));closeSheet()}).catch(fe);return}if(a=='newmove')return moveForm(x.dataset.type);if(a=='savemove')return saveMove(x.dataset.type);if(a=='mvcsv')return mvCsv();if(a=='newad')return adForm(x.dataset.type);if(a=='adprev')return adPrev();
+  if(a=='aucbid')return aucBid(x.dataset.id);if(a=='aucdocs')return aucDocs();if(a=='aucback')return aucRender();if(a=='auczoom'){LVZ=LVZ>1?1:1.35;const im=document.getElementById('lvimg');if(im)im.style.transform=`perspective(700px) rotateY(${LVRY}deg) rotateX(${LVRX}deg) scale(${LVZ})`;return}if(a=='pvprof')return pvProf(x.dataset.id);if(a=='pvback')return pvOpen(x.dataset.id);if(a=='pvbuy')return pvSend(x.dataset.id,true);if(a=='pvwa')return pvSend(x.dataset.id,false);if(a=='pvsetwa'){const n=waNum((S.prof||{}).kontak);if(!n)return toast(t('pv.nopro'));db.collection('items').doc(x.dataset.id).update({wa:n}).then(()=>{toast(t('pv.saved'));closeSheet()}).catch(fe);return}if(a=='newmove')return moveForm(x.dataset.type);if(a=='savemove')return saveMove(x.dataset.type);if(a=='mvcsv')return mvCsv();if(a=='newad')return adForm(x.dataset.type);if(a=='adprev')return adPrev();
   if(a=='saveitem'){if(UPL)return toast(t('cl.wait'));if(!v('f1')||!(+v('f2')>0))return toast(t('t.fillnp'));if(S.items.length>=P().list)return toast(t('t.limitp'));
    const nit={n:v('f1'),p:+v('f2'),s:+v('f3')||0,c:v('f4'),owner:uid,ownerName:user,at:Date.now(),img:PIMG||'',wa:waNum(v('fwa')||(S.prof||{}).kontak||'')};const spx=spOf();if(spx)nit.sp=spx;
    const opt={wid:v('fw')||'auto',rack:+(v('fr')||-1),berat:+v('fb')>0?+v('fb'):1,nn:(v('fnn')||'').trim(),nr:Math.min(30,Math.max(1,Math.round(+v('fnr')||2)))};
@@ -2393,28 +2527,32 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
    db.runTransaction(async tt=>{const u=(await tt.get(ur)).data()||{},now=Date.now(),base=(u.plan==pm.plan&&u.exp>now)?u.exp:now;
     tt.set(ur,{plan:pm.plan,exp:base+(pm.cycle=='m'?30:365)*864e5},{merge:true});tt.update(pr,{status:'lunas'})}).then(()=>toast(t('t.approved'))).catch(fe);return}
   if(a=='newauc')return aucForm();
-  if(a=='saveauc'){if(UPL)return toast(t('cl.wait'));const nm=(v('f1')||'').trim(),st=+v('f3'),sp=+v('f4');
-   if(!nm||!(st>0)||!(sp>0))return toast(t('t.fillau'));if(aucAct()>=P().auc)return toast(t('t.limitau'));
-   const on=k=>{const e=document.querySelector('[data-ac="'+k+'"].on');return e?e.dataset.v:''},days=+on('dur')||7,
-    dep=($('#fdep')&&$('#fdep').checked)?Math.max(0,+v('fdepv')||0):0;
-   db.collection('auctions').add({t:nm,d:(v('f2')||'').trim().slice(0,500),cat:v('fcat'),cond:on('cond'),brand:(v('fbr')||'').trim(),yr:(v('fyr')||'').trim(),loc:(v('floc')||'').trim(),imgs:AIMGS.filter(imgOk).slice(0,10),dep,anti:($('#fsn')&&$('#fsn').checked)?1:0,start:st,step:sp,cur:st,bids:[],end:Date.now()+days*864e5,owner:uid,ownerName:user,done:false,at:Date.now()}).catch(fe);AIMGS=[];closeSheet();return}
-  if(a=='bid'||a=='endauc'){const ref=db.doc('auctions/'+x.dataset.id),amt=+x.dataset.amt||0;
+  if(a=='saveauc'){if(UPL)return toast(t('cl.wait'));
+   const nm=(v('f1')||'').trim(),st=numOf('aucS'),sp2=numOf('aucK');
+   if(!nm||!(st>0)||!(sp2>0))return toast(t('t.fillau'));
+   if(aucAct()>=P().auc)return toast(t('t.limitau'));
+   const dep=$('#adep').checked,anti=$('#aanti').checked;
+   const doc={t:nm.slice(0,120),d:(v('f2')||'').trim().slice(0,500),cat:v('acat'),cond:ACOND,brand:(v('abr')||'').trim().slice(0,60),year:(v('ayr')||'').trim().slice(0,8),loc:(v('aloc')||'').trim().slice(0,140),
+    imgs:AIMGS.slice(0,AUCMAX()),img:AIMGS[0]||'',start:st,step:sp2,cur:st,bids:[],end:Date.now()+ADUR*864e5,owner:uid,ownerName:user,done:false,at:Date.now(),dep,depAmt:dep?numOf('adepa'):0,anti};
+   const spx=spOf();if(spx)doc.sp=spx;
+   db.collection('auctions').add(doc).then(()=>toast(t('t.saved'))).catch(fe);closeSheet();return}
+  if(a=='bid'||a=='endauc'){const ref=db.doc('auctions/'+x.dataset.id);
    db.runTransaction(async tt=>{const au=(await tt.get(ref)).data();
     if(a=='endauc'){if(au.owner!==uid)throw Error(t('e.notyours'));tt.update(ref,{done:true});return}
     if(au.done||au.end<=Date.now())throw Error(t('e.ended'));
     if(au.owner===uid)throw Error(t('e.own'));
-    const nx=au.bids.length?au.cur+au.step:au.start,bid=(amt>=nx&&(amt-nx)%au.step===0)?amt:nx,up={cur:bid,bids:firebase.firestore.FieldValue.arrayUnion({by:user,uid,a:bid,at:Date.now()})};
-    if(au.anti&&au.end-Date.now()<3e5)up.end=au.end+3e5;
-    tt.update(ref,up)}).then(()=>{if(a=='bid')toast(t('t.bidok'))}).catch(fe);return}
+    const nx=au.bids.length?au.cur+au.step:au.start;
+    tt.update(ref,{cur:nx,bids:firebase.firestore.FieldValue.arrayUnion({by:user,uid,a:nx,at:Date.now()})})}).then(()=>{if(a=='bid')toast(t('t.bidok'))}).catch(fe);return}
   if(a=='saveprof'){const pf={};document.querySelectorAll('[data-pf]').forEach(i=>pf[i.dataset.pf]=i.value);
    db.doc('users/'+uid).set({prof:pf},{merge:true}).then(()=>toast(t('t.saved'))).catch(fe);return}}});
 
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
 window.addEventListener('resize',()=>{if(!$('#login').classList.contains('hide'))sizeAuthPanels()});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!$('#login').classList.contains('hide'))sizeAuthPanels()});['#panel-login','#panel-register'].forEach(q=>{const e=$(q);if(e)ro.observe(e)});window.addEventListener('orientationchange',()=>setTimeout(sizeAuthPanels,250))}
 
 setInterval(()=>{document.querySelectorAll('[data-end]').forEach(e=>{const m=+e.dataset.end-Date.now();
- if(m>0)e.textContent=e.dataset.f=='x'?leftX(m):left(m);
+ if(m>0)e.textContent=left(m);
  else{e.removeAttribute('data-end');e.textContent=t('lel.done');if(tab=='lelang'&&$('#sheet').classList.contains('hide'))render()}})},1000);
 
 /* ======================= BOOT ======================= */
