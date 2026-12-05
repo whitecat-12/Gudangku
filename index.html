@@ -71,9 +71,6 @@ body{
   transform:translateY(105%);transition:transform .8s cubic-bezier(.2,.9,.2,1)}
 .word b em{font-style:normal;color:#38bdf8}
 .word.in b{transform:none}
-.by{margin:6px 0 0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);
-  opacity:0;transform:translateY(6px);transition:opacity .7s .35s,transform .7s .35s}
-.by.in{opacity:1;transform:none}
 
 /* Progres */
 .prog{width:min(72vw,300px);margin-top:30px;opacity:0;transition:opacity .6s}
@@ -92,14 +89,6 @@ body{
 .meta #msg.swap{opacity:0;transform:translateY(4px)}
 .meta #pct{font:600 15px "Space Grotesk",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
-.skip{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:3;
-  border:1px solid rgba(59,130,246,.25);background:rgba(17,39,67,.6);color:var(--mut);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border-radius:12px;padding:8px 14px;font:600 12.5px "Plus Jakarta Sans",sans-serif;cursor:pointer;
-  opacity:0;transition:opacity .6s,color .2s,border-color .2s}
-.skip.in{opacity:1}
-.skip:hover{color:var(--ink);border-color:#3b82f6}
-.skip:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 
 /* Transisi keluar: iris dari logo */
 .iris{position:fixed;inset:0;z-index:5;pointer-events:none;
@@ -133,7 +122,6 @@ body{
   <div class="brand">
     <div class="txt">
       <div class="word" id="word"><b>Bifetindo <em>WMS</em></b></div>
-      <p class="by" id="by">by Pivotal Indo</p>
     </div>
   </div>
 
@@ -143,7 +131,6 @@ body{
   </div>
 </main>
 
-<button class="skip" id="skip" type="button">Lewati</button>
 <div class="iris" id="iris"></div>
 <div class="dim" id="dim"></div>
 
@@ -156,11 +143,10 @@ body{
   var lang = "id";
   try{ var sv = localStorage.getItem("bifetindo.lang"); if(sv && /^en/i.test(sv)) lang = "en"; }catch(e){}
   var T = {
-    id:{skip:"Lewati", m:["Menyiapkan gudang…","Menata rak dan stok 3D…","Menghubungkan pasar B2B…","Siap digunakan"]},
-    en:{skip:"Skip", m:["Preparing warehouse…","Arranging racks and 3D stock…","Connecting B2B market…","Ready"]}
+    id:{m:["Menyiapkan gudang…","Menata rak dan stok 3D…","Menghubungkan pasar B2B…","Siap digunakan"]},
+    en:{m:["Preparing warehouse…","Arranging racks and 3D stock…","Connecting B2B market…","Ready"]}
   }[lang];
   document.documentElement.lang = lang;
-  document.getElementById("skip").textContent = T.skip;
   document.getElementById("msg").textContent = T.m[0];
 
   /* ---------- Isometrik ---------- */
@@ -266,7 +252,7 @@ body{
     if(reduce){
       crates.forEach(function(o){o.g.style.opacity=1});
       [].forEach.call(svg.querySelectorAll(".frame"),function(f){f.style.opacity=1});
-      $("word").classList.add("in"); $("by").classList.add("in"); prog.classList.add("in"); $("skip").classList.add("in");
+      $("word").classList.add("in"); prog.classList.add("in");
       return;
     }
     /* rak muncul */
@@ -303,8 +289,8 @@ body{
     });
 
     /* merek */
-      setTimeout(function(){ $("word").classList.add("in"); $("by").classList.add("in"); },800);
-    setTimeout(function(){ prog.classList.add("in"); $("skip").classList.add("in"); },1100);
+      setTimeout(function(){ $("word").classList.add("in"); },800);
+    setTimeout(function(){ prog.classList.add("in"); },1100);
   }
 
   /* progres: mulai pelan, cepat di tengah, melambat menjelang akhir */
@@ -327,7 +313,6 @@ body{
     var m = $("rack").getBoundingClientRect();
     iris.style.setProperty("--cx",(m.left+m.width/2)+"px");
     iris.style.setProperty("--cy",(m.top+m.height/2)+"px");
-    $("skip").classList.remove("in");
     if(reduce){ stage.classList.add("leave"); setTimeout(go,420); return; }
     /* peti terangkat ke atas sebentar sebelum iris */
     stage.classList.add("leave");
@@ -337,7 +322,6 @@ body{
   }
   function go(){ window.location.href = TARGET; }
 
-  $("skip").addEventListener("click",function(){ if(!leaving){ done=true; fill.style.transform="scaleX(1)"; pct.textContent="100%"; leave(); } });
   document.addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key==="Escape")&&!leaving){ done=true; leave(); } });
   window.addEventListener("pageshow",function(e){ if(e.persisted) location.reload(); });
 
