@@ -1054,6 +1054,11 @@ header .dxname{font-size:19px;line-height:1;white-space:nowrap;overflow:hidden;t
 #login .brand-top{align-self:center;width:min(100%,460px);max-width:none;box-sizing:border-box;margin:0}
 #login .brand-top .lang-btn{margin-left:auto}
 @media(min-width:900px){#login .brand-top{width:480px}}
+/* pin gudang pengguna lain + label nama */
+.whpin.other .pp{background:linear-gradient(135deg,#047857,#10b981)}
+.whpin.other .pp svg{transform:rotate(45deg)}
+.leaflet-tooltip{background:#112743;color:#fff;border:1px solid #2a4a73;font-weight:700;font-size:11px}
+.leaflet-tooltip-bottom:before{border-bottom-color:#2a4a73}
 </style>
 </head>
 <body>
@@ -1750,6 +1755,18 @@ const gm=(la,ln)=>'https://www.google.com/maps?q='+la+','+ln;
 const hqOK=()=>!!(S.prof&&S.prof.hq&&hasXY(S.prof.hq));
 const hqSVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M3 21V7l9-4 9 4v14h-6v-6H9v6z"/></svg>';
 
+/* ---- peta bersama: hanya nama, pemilik, dan titik lokasi (tanpa stok) ---- */
+let WHOK=false,PROFOK=false,PETAOK=false;
+function syncPeta(){
+ if(!WHOK||!PROFOK||!PETAOK)return;
+ const mine={};
+ S.wh.forEach(w=>{if(w.role!=='owner'||!whHas(w))return;
+  mine[w.id]={uid,name:String(w.name).slice(0,40),pemilik:String((S.prof||{}).nama||user).slice(0,120),addr:String(w.loc.addr||'').slice(0,300),lat:+w.loc.lat,lng:+w.loc.lng}});
+ const old={};(S.peta||[]).forEach(p=>{if(p.uid===uid)old[p.id]=p});
+ Object.entries(mine).forEach(([id,d])=>{const o=old[id];
+  if(!o||Object.keys(d).some(k=>o[k]!==d[k]))db.doc('peta_gudang/'+id).set(d).catch(()=>{})});
+ Object.keys(old).forEach(id=>{if(!mine[id])db.doc('peta_gudang/'+id).delete().catch(()=>{})})}
+
 /* Beranda: hanya peta (bersih). Pengaturan titik ada di Profil. */
 function whSection(){
  const n=S.wh.filter(whHas).length+(hqOK()?1:0);
@@ -1778,6 +1795,7 @@ function locHTML(){
  <div style="display:grid;gap:10px">${S.wh.length?S.wh.map(whCard).join(''):empty('warehouse',t('wh.none'),'<button class="btn" data-open="1">'+ic('warehouse')+t('wh.open3d')+'</button>')}</div>`}
 
 const pinIcon=n=>L.divIcon({className:'whpin',html:'<span class="pp"><b>'+n+'</b></span>',iconSize:[32,32],iconAnchor:[16,32],popupAnchor:[0,-30]});
+const otherIcon=()=>L.divIcon({className:'whpin other',html:'<span class="pp">'+hqSVG+'</span>',iconSize:[32,32],iconAnchor:[16,32],popupAnchor:[0,-30]});
 const hqIcon=()=>L.divIcon({className:'whpin hq',html:'<span class="pp">'+hqSVG+'</span>',iconSize:[32,32],iconAnchor:[16,32],popupAnchor:[0,-30]});
 const addTiles=m=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
 function hqPopup(){const f=S.prof||{},h=f.hq;return '<b>'+esc(f.nama||t('hq.noname'))+'</b><br>'+(f.bidang?esc(f.bidang)+'<br>':'')+(f.alamat?esc(f.alamat)+'<br>':'')+(f.kontak?'<a href="tel:'+esc(String(f.kontak).replace(/[^+\d]/g,''))+'">'+esc(f.kontak)+'</a><br>':'')+'<a href="'+gm(+h.lat,+h.lng)+'" target="_blank" rel="noopener">'+t('pm.loc.open')+'</a>'}
@@ -1794,17 +1812,18 @@ function homeMap(){
  const ph=$('#hmap-ph');if(!ph)return;
  if(typeof L==='undefined'){ph.innerHTML='<div class="card mut">'+ic('triangle-exclamation')+' '+t('wh.nomap')+'</div>';return}
  if(!HMEl){HMEl=document.createElement('div');HMEl.className='hmap';
-  HM=L.map(HMEl,{scrollWheelZoom:false}).setView([-2.5,118],4);
+  HM=L.map(HMEl,{scrollWheelZoom:false,zoomSnap:.25}).setView([-2.5,118],4);
   addTiles(HM)}
- ph.appendChild(HMEl);setTimeout(()=>HM.invalidateSize(),60);
+ ph.appendChild(HMEl);setTimeout(()=>{HM.invalidateSize();if(!HMSIG&&HMEl.clientWidth){HM.fitBounds([[-11,95],[6,141]]);HMSIG='id'}},60);
  Object.values(HMK).forEach(m=>m.remove());HMK={};
  const pts=[];
  if(hqOK()){const h=S.prof.hq;pts.push([+h.lat,+h.lng]);HMK.hq=L.marker([+h.lat,+h.lng],{icon:hqIcon(),zIndexOffset:500}).addTo(HM).bindPopup(hqPopup())}
  geoHQ();
  S.wh.forEach((w,i)=>{if(!whHas(w))return;const la=+w.loc.lat,ln=+w.loc.lng;pts.push([la,ln]);
-  HMK[w.id]=L.marker([la,ln],{icon:pinIcon(i+1)}).addTo(HM).bindPopup('<b>'+esc(w.name)+'</b><br>'+(w.loc.addr?esc(w.loc.addr)+'<br>':'')+t('wh.items',w.items,w.racks)+'<br><a href="'+gm(la,ln)+'" target="_blank" rel="noopener">'+t('pm.loc.open')+'</a> · <a href="'+WMS_URL+'">'+t('wh.open3d')+'</a>')});
- const sig=pts.map(p=>p.join(',')).join('|');
- if(sig!==HMSIG){HMSIG=sig;fitAll(pts)}}
+  HMK[w.id]=L.marker([la,ln],{icon:pinIcon(i+1)}).addTo(HM).bindTooltip(esc(w.name),{permanent:true,direction:'bottom'}).bindPopup('<b>'+esc(w.name)+'</b><br>'+(w.loc.addr?esc(w.loc.addr)+'<br>':'')+t('wh.items',w.items,w.racks)+'<br><a href="'+gm(la,ln)+'" target="_blank" rel="noopener">'+t('pm.loc.open')+'</a> · <a href="'+WMS_URL+'">'+t('wh.open3d')+'</a>')});
+ const own=new Set(S.wh.map(w=>w.id));
+ (S.peta||[]).forEach(p=>{if(own.has(p.id)||p.uid===uid||!hasXY(p))return;const la=+p.lat,ln=+p.lng;pts.push([la,ln]);
+  HMK[p.id]=L.marker([la,ln],{icon:otherIcon()}).addTo(HM).bindTooltip(esc(p.name),{permanent:true,direction:'bottom'}).bindPopup('<b>'+esc(p.name)+'</b><br>'+esc(p.pemilik)+'<br>'+(p.addr?esc(p.addr)+'<br>':'')+'<a href="'+gm(la,ln)+'" target="_blank" rel="noopener">'+t('pm.loc.open')+'</a>')});}
 function fitAll(pts){pts=pts||Object.values(HMK).map(m=>[m.getLatLng().lat,m.getLatLng().lng]);if(!HM||!pts.length)return;
  if(pts.length==1)HM.setView(pts[0],15);else HM.fitBounds(pts,{padding:[34,34],maxZoom:16})}
 /* ---- form lokasi per gudang ---- */
@@ -2342,15 +2361,16 @@ function calcAdm(){const n=!!(ROLEADM||DOCADM);if(n===ADM)return;ADM=n;if(admOff
   admOff=()=>{a();b()}}
  else{S.pend=[];S.users=[]}
  if(!$('#app').classList.contains('hide')&&tab!='set'&&$('#sheet').classList.contains('hide'))render()}
-function sync(u){uid=u.uid;mail=(u.email||'').toLowerCase();user=u.displayName||nm(u.email||'');const ur=db.doc('users/'+uid);
- unsub=[ur.onSnapshot(d=>{if(!d.exists)ur.set({name:user,email:mail,plan:'free',exp:0,prof:{},lang,at:Date.now()}).catch(fe);const x=d.data()||{};if(d.exists&&mail&&x.email!==mail)ur.set({email:mail},{merge:true}).catch(()=>{});ROLEADM=(x.role==='admin');calcAdm();S.plan=x.plan||'free';S.since=x.at||0;S.moves=Array.isArray(x.moves)?x.moves:[];S.exp=x.exp||0;S.prof=x.prof||{};ui()},fe),
+function sync(u){uid=u.uid;WHOK=PROFOK=PETAOK=false;S.peta=[];mail=(u.email||'').toLowerCase();user=u.displayName||nm(u.email||'');const ur=db.doc('users/'+uid);
+ unsub=[ur.onSnapshot(d=>{if(!d.exists)ur.set({name:user,email:mail,plan:'free',exp:0,prof:{},lang,at:Date.now()}).catch(fe);const x=d.data()||{};if(d.exists&&mail&&x.email!==mail)ur.set({email:mail},{merge:true}).catch(()=>{});ROLEADM=(x.role==='admin');calcAdm();S.plan=x.plan||'free';S.since=x.at||0;S.moves=Array.isArray(x.moves)?x.moves:[];S.exp=x.exp||0;S.prof=x.prof||{};PROFOK=d.exists;syncPeta();ui()},fe),
  db.collection('payments').where('uid','==',uid).onSnapshot(q=>{S.tx=ids(q).sort((a,b)=>a.at-b.at);ui()},fe),
  db.collection('items').orderBy('at','desc').limit(100).onSnapshot(q=>{S.market=ids(q);S.items=S.market.filter(i=>i.owner===uid);ui()},fe),
  db.collection('ads').orderBy('at','desc').limit(100).onSnapshot(q=>{S.sponsor=ids(q);S.ads=S.sponsor.filter(a=>a.owner===uid);ui()},fe),
  db.collection('auctions').orderBy('at','desc').limit(100).onSnapshot(q=>{S.auc=ids(q);aucRefresh();ui()},fe),
  db.collection('gudang_warehouses').where('memberUids','array-contains',uid).onSnapshot(q=>{
   S.wh=q.docs.map(d=>{const r=d.data();let c={};try{c=JSON.parse(r.cfgStr||'{}')}catch(e){}
-   return{id:d.id,name:r.name||'Gudang',role:((r.members||{})[uid]||{}).role||'karyawan',loc:r.loc||null,racks:+c.racks||0,items:Object.keys(r.items||{}).length,at:r.createdAt&&r.createdAt.toMillis?r.createdAt.toMillis():0}}).sort((a,b)=>a.at-b.at);ui()},()=>{})];
+   return{id:d.id,name:r.name||'Gudang',role:((r.members||{})[uid]||{}).role||'karyawan',loc:r.loc||null,racks:+c.racks||0,items:Object.keys(r.items||{}).length,at:r.createdAt&&r.createdAt.toMillis?r.createdAt.toMillis():0}}).sort((a,b)=>a.at-b.at);if(!q.metadata.fromCache)WHOK=true;syncPeta();ui()},()=>{})];
+  unsub.push(db.collection('peta_gudang').onSnapshot(q=>{S.peta=ids(q);if(!q.metadata.fromCache)PETAOK=true;syncPeta();ui()},()=>{}));
  unsub.push(db.doc('admins/'+uid).onSnapshot(d=>{DOCADM=d.exists;calcAdm()},()=>{DOCADM=false;calcAdm()}));
  unsub.push(()=>{if(admOff){admOff();admOff=null}ADM=false;ROLEADM=false;DOCADM=false})}
 function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');go('home')}
