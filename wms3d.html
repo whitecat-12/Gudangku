@@ -756,7 +756,7 @@ const cy=(p,r,h,x,y,z,m,ax,sg=16)=>{const o=new THREE.Mesh(new THREE.CylinderGeo
    ============================================================ */
 const OUTG=new THREE.Group();S.add(OUTG);
 const OD={tree:{n:'Pohon',w:1.9,d:1.9,h:5,cx:0},palm:{n:'Palem',w:2.6,d:2.6,h:6.2,cx:0},lamp:{n:'Lampu jalan',w:2.3,d:.6,h:6.6,cx:.8},
- bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},bend:{n:'Belokan',w:12,d:12,h:.3,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0},truck:{n:'Truk pendingin',w:5.8,d:2.8,h:3.3,cx:0},park:{n:'Area parkir',w:24,d:21.4,h:3.3,cx:0}};
+ bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},tile:{n:'Petak jalan',w:8,d:8,h:.3,cx:0},bend:{n:'Belokan',w:12,d:12,h:.3,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0},truck:{n:'Truk pendingin',w:5.8,d:2.8,h:3.3,cx:0},park:{n:'Area parkir',w:24,d:21.4,h:3.3,cx:0}};
 let OUT=[];try{const a=JSON.parse(localStorage.getItem('wh3d_out'));if(Array.isArray(a))OUT=a.filter(o=>o&&OD[o.t]&&isFinite(o.x)&&isFinite(o.z))}catch(e){}
 const outSave=()=>{try{localStorage.setItem('wh3d_out',JSON.stringify(OUT))}catch(e){}};
 const odim=o=>{const d=OD[o.t];if(o.t=='road')return{w:clamp(o.L||24,.5,120),d:d.d,h:d.h,cx:0};if(o.t=='bend'){const S=o.R+3.9;return{w:S,d:S,h:.3,cx:0}}const s=o.s||1;return{w:d.w*s,d:d.d*s,h:d.h*s,cx:d.cx*s}};
@@ -936,11 +936,33 @@ function roadFix(){let ubah=false;
    if(hit)break}
   if(!hit)break;OUT=OUT.filter(o=>o!==hit[0]&&o!==hit[1]);OUT.push(...hit[2]);ubah=true}
  if(ubah){if(!OUT.some(o=>o.id==OSEL))OSEL=null;outSave()}}
-const OMK={bend:mkBend,park:mkPark,truck:mkTruck,tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
+/* jalan petak ala city builder: bentuk mengikuti tetangganya */
+const TM={},TS=8;
+function tileMat(m){if(TM[m])return TM[m];
+ const t=tex(256,256,x=>{const E=[[256,128],[0,128],[128,256],[128,0]],d=[0,1,2,3].filter(i=>m>>i&1),bend=d.length==2&&m!=3&&m!=12,
+  path=()=>{x.beginPath();if(bend){x.moveTo(...E[d[0]]);x.arcTo(128,128,...E[d[1]],128);x.lineTo(...E[d[1]])}else for(const i of d.length?d:[0,1]){x.moveTo(128,128);x.lineTo(...E[i])}},
+  layer=(w,c)=>{x.strokeStyle=x.fillStyle=c;x.lineWidth=w;x.setLineDash([]);path();x.stroke();if(!bend){x.beginPath();x.arc(128,128,w/2,0,7);x.fill()}};
+  layer(236,'#c9ced4');layer(196,'#f4f4f4');layer(184,'#474d57');
+  x.strokeStyle='#f2c200';x.lineWidth=6;x.setLineDash([22,18]);path();x.stroke();
+  if(d.length>2){x.setLineDash([]);x.fillStyle='#474d57';x.fillRect(36,36,184,184);x.fillStyle='#fff';
+   for(const i of d){x.save();x.translate(128,128);x.rotate([0,Math.PI,Math.PI/2,-Math.PI/2][i]);for(let y=-80;y<=70;y+=30)x.fillRect(96,y,30,14);x.restore()}}});
+ return TM[m]=new THREE.MeshStandardMaterial({map:t,alphaTest:.5,roughness:.95})}
+const tileAt=(x,z)=>OUT.find(o=>o.t=='tile'&&Math.abs(o.x-x)<1&&Math.abs(o.z-z)<1);
+function mkTile(g,o){const m=(tileAt(o.x+TS,o.z)?1:0)|(tileAt(o.x-TS,o.z)?2:0)|(tileAt(o.x,o.z+TS)?4:0)|(tileAt(o.x,o.z-TS)?8:0),
+ q=new THREE.Mesh(new THREE.PlaneGeometry(TS,TS),tileMat(m));q.rotation.x=-Math.PI/2;q.position.y=.04;q.receiveShadow=true;g.add(q)}
+/* geser jari untuk menggambar */
+function tilePaint(e){gp.constant=0;const g=ground(e);if(!g)return;const tx=Math.round(g.x/TS),tz=Math.round(g.z/TS);
+ let[x,z]=odrag.last||[tx,tz],baru=false;
+ for(let n=0;n<40;n++){const o={id:0,t:'tile',x:x*TS,z:z*TS,ry:0,s:1,v:0};
+  if(!tileAt(o.x,o.z)&&!outBad(o,o.x,o.z)&&OUT.length<300){o.id=newId();OUT.push(o);baru=true}
+  if(x==tx&&z==tz)break;
+  if(Math.abs(tx-x)>=Math.abs(tz-z))x+=Math.sign(tx-x);else z+=Math.sign(tz-z)}
+ odrag.last=[tx,tz];if(baru){outApply();outSave()}}
+const OMK={tile:mkTile,bend:mkBend,park:mkPark,truck:mkTruck,tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
 function outBox(o,x,z){const d=odim(o),a=o.ry||0,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hx=(c*d.w+s*d.d)/2,hz=(s*d.w+c*d.d)/2,ox=x+d.cx*Math.cos(a),oz=z-d.cx*Math.sin(a);return{x0:ox-hx,x1:ox+hx,z0:oz-hz,z1:oz+hz}}
 function outBad(o,x,z){const b=outBox(o,x,z);if(b.x0<TOT.x0-160||b.x1>TOT.x1+160||b.z0<TOT.z0-160||b.z1>TOT.z1+160)return true;
  for(const q of WB)if(b.x1>q.x0-.5&&b.x0<q.x1+.5&&b.z1>q.z0-.5&&b.z0<q.z1+.5)return true;
- const jln=t=>t=='road'||t=='bend',besar=t=>t=='park'||t=='truck';
+ const jln=t=>t=='road'||t=='bend'||t=='tile',besar=t=>t=='park'||t=='truck';
  for(const q of OUT){if(q.id==o.id||!(besar(o.t)&&(besar(q.t)||(o.t=='park'&&jln(q.t)))||(jln(o.t)&&q.t=='park')))continue;
   const r=outBox(q,q.x,q.z);if(b.x1>r.x0+.3&&b.x0<r.x1-.3&&b.z1>r.z0+.3&&b.z0<r.z1-.3)return true}
  return false}
@@ -951,7 +973,7 @@ function outApply(){roadFix();for(const g of[...OUTG.children]){OUTG.remove(g);g
  for(const o of OUT){const g=outMake(o);{const bb=outBox(o,o.x,o.z);g.visible=!WB.some(q=>bb.x1>q.x0-.5&&bb.x0<q.x1+.5&&bb.z1>q.z0-.5&&bb.z0<q.z1+.5)}OUTG.add(g);OM.set(o.id,g)}
  outSel(OSEL)}
 function outBoxAt(o,x,z,ok){const d=odim(o),a=o.ry||0;selBox.visible=true;selBox.scale.set(d.w,d.h,d.d);selBox.rotation.y=a;selBox.position.set(x+d.cx*Math.cos(a),d.h/2,z-d.cx*Math.sin(a));selBox.material.color.set(ok===false?0xff3b3b:0xffc400)}
-function outHint(){const h=$('#oh');if(OPLACE!='road')RA=null;if(OPLACE=='road')h.textContent=RA?'Sekarang ketuk titik akhir jalan. Beda arah akan otomatis jadi belokan.':'Ketuk titik awal jalan (dekat jalan lain akan otomatis tersambung).';else if(OPLACE)h.textContent='Ketuk lahan untuk menaruh '+OD[OPLACE].n+'. Ketuk jenis yang sama lagi untuk berhenti.';
+function outHint(){const h=$('#oh');if(OPLACE!='road')RA=null;if(OPLACE=='road')h.textContent='Geser jari untuk menggambar jalan. Ketuk Jalan lagi untuk menggerakkan kamera.';else if(OPLACE)h.textContent='Ketuk lahan untuk menaruh '+OD[OPLACE].n+'. Ketuk jenis yang sama lagi untuk berhenti.';
  else if(OSEL!=null)h.textContent='Tarik objek (pohon, lampu, jalan, dll) untuk memindahkan. Tekan Selesai untuk melepas pilihan.';
  else h.textContent='Pilih jenis di atas, lalu ketuk lahan di luar gudang untuk menambah. Sentuh & tarik objek untuk menggeser, ketuk untuk mengubah/hapus.'}
 function outSel(id){OSEL=id;const o=OUT.find(q=>q.id==id);
@@ -969,13 +991,13 @@ function outTap(e){if(!OPOPEN()){const h=outHit(e);if(h!=null){outOpen(true);out
   OUT.push(o);outSave();outApply();outSel(o.id);return true}
  const h=outHit(e);if(h!=null){outSel(h);return true}
  if(OSEL!=null)outSel(null);return false}
-function outDown(e){if(!OPOPEN())return false;const id=outHit(e);if(id==null)return false;
+function outDown(e){if(!OPOPEN())return false;if(OPLACE=='road'){odrag={paint:true,last:null};tilePaint(e);return true}const id=outHit(e);if(id==null)return false;
  const o=OUT.find(q=>q.id==id);if(!o||(OPLACE&&o.t=='road'&&id!=OSEL))return false;gp.constant=0;const g=ground(e);if(!g)return false;outSel(id);
  odrag={o,gx:g.x-o.x,gz:g.z-o.z,nx:o.x,nz:o.z,ok:true};return true}
-function outMove(e){gp.constant=0;const g=ground(e);if(!g)return;const d=odrag;
+function outMove(e){if(odrag.paint){tilePaint(e);return}gp.constant=0;const g=ground(e);if(!g)return;const d=odrag;
  d.nx=Math.round((g.x-d.gx)*2)/2;d.nz=Math.round((g.z-d.gz)*2)/2;d.ok=!outBad(d.o,d.nx,d.nz);
  const gr=OM.get(d.o.id);if(gr)gr.position.set(d.nx,0,d.nz);outBoxAt(d.o,d.nx,d.nz,d.ok)}
-function outUp(e){const d=odrag;odrag=null;
+function outUp(e){const d=odrag;odrag=null;if(d.paint)return;
  if(e.type=='pointerup'&&moved>2){if(d.ok){d.o.x=d.nx;d.o.z=d.nz;outSave()}else toast('Tempat ini sudah terisi atau terlalu dekat gudang')}
  outApply();outSel(d.o.id)}
 function outEdit(a){const o=OUT.find(q=>q.id==OSEL);if(!o)return;
