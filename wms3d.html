@@ -755,10 +755,10 @@ const cy=(p,r,h,x,y,z,m,ax,sg=16)=>{const o=new THREE.Mesh(new THREE.CylinderGeo
    ============================================================ */
 const OUTG=new THREE.Group();S.add(OUTG);
 const OD={tree:{n:'Pohon',w:1.9,d:1.9,h:5,cx:0},palm:{n:'Palem',w:2.6,d:2.6,h:6.2,cx:0},lamp:{n:'Lampu jalan',w:2.3,d:.6,h:6.6,cx:.8},
- bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0},truck:{n:'Truk pendingin',w:5.8,d:2.8,h:3.3,cx:0},park:{n:'Area parkir',w:24,d:21.4,h:3.3,cx:0}};
+ bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},bend:{n:'Belokan',w:12,d:12,h:.3,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0},truck:{n:'Truk pendingin',w:5.8,d:2.8,h:3.3,cx:0},park:{n:'Area parkir',w:24,d:21.4,h:3.3,cx:0}};
 let OUT=[];try{const a=JSON.parse(localStorage.getItem('wh3d_out'));if(Array.isArray(a))OUT=a.filter(o=>o&&OD[o.t]&&isFinite(o.x)&&isFinite(o.z))}catch(e){}
 const outSave=()=>{try{localStorage.setItem('wh3d_out',JSON.stringify(OUT))}catch(e){}};
-const odim=o=>{const d=OD[o.t];if(o.t=='road')return{w:clamp(o.L||24,7.5,120),d:d.d,h:d.h,cx:0};const s=o.s||1;return{w:d.w*s,d:d.d*s,h:d.h*s,cx:d.cx*s}};
+const odim=o=>{const d=OD[o.t];if(o.t=='road')return{w:clamp(o.L||24,.5,120),d:d.d,h:d.h,cx:0};if(o.t=='bend'){const S=o.R+3.9;return{w:S,d:S,h:.3,cx:0}}const s=o.s||1;return{w:d.w*s,d:d.d*s,h:d.h*s,cx:d.cx*s}};
 const rs=k=>{const x=Math.sin(k*12.9898)*43758.5453;return x-Math.floor(x)};
 const oM={conc:mat(0x9aa1a8,.9,.05),soil:mat(0x4a3a2c,1,0),trunk:mat(0x6b4a2f,.95,0),curb:mat(0xe2e6ea,.8,0),
  g:[mat(0x2f7d31,.85,0),mat(0x3b8d3c,.85,0),mat(0x286b2f,.85,0),mat(0x4a9a45,.85,0)],palm:mat(0x2f8a3a,.8,0),lawn:mat(0x4f8c3a,1,0),
@@ -858,11 +858,23 @@ function roadTap(g){const p=roadSnap(g.x,g.z);
  if(Math.max(dx,dz)>112){toast('Terlalu panjang, maksimal 112 m sekali buat');return}
  let plans;
  if(Math.min(dx,dz)<4){const e=dx>=dz?{x:p.x,z:RA.z}:{x:RA.x,z:p.z};plans=[[[RA,e]]]}
- else plans=[{x:p.x,z:RA.z},{x:RA.x,z:p.z}].map(c=>[[RA,c],[c,p]]);
- for(const pl of plans){const seg=pl.map(q=>roadSeg(q[0],q[1]));
+ else plans=[{x:p.x,z:RA.z},{x:RA.x,z:p.z}].map(c=>({c}));
+ for(const pl of plans){const seg=pl.c?roadBend(RA,pl.c,p):pl.map(q=>roadSeg(q[0],q[1]));
   if(seg.some(o=>outBad(o,o.x,o.z))||OUT.length+seg.length>300)continue;
   OUT.push(...seg);RA=null;selBox.visible=false;outSave();outApply();outHint();toast('Jalan dibuat');return}
  toast('Jalur menabrak gudang, pilih titik akhir lain')}
+/* belokan melengkung: dua ruas lurus + busur seperempat lingkaran */
+function roadBend(a,c,p){const dir=q=>({x:Math.sign(q.x-c.x),z:Math.sign(q.z-c.z),n:Math.hypot(q.x-c.x,q.z-c.z)}),u=dir(a),v=dir(p),R=Math.min(9,u.n,v.n),S=R+3.9,
+ sx=-(u.x+v.x),sz=-(u.z+v.z),ry=sx>0?(sz>0?0:Math.PI/2):(sz>0?-Math.PI/2:Math.PI),
+ out=[{id:newId(),t:'bend',x:c.x+R*(u.x+v.x)+sx*S/2,z:c.z+R*(u.z+v.z)+sz*S/2,ry,s:1,R,v:0}];
+ for(const[d,e]of[[u,a],[v,p]]){const L=d.n-R+3.75,m=R+L/2;out.push({id:newId(),t:'road',x:c.x+d.x*m,z:c.z+d.z*m,ry:d.x?0:Math.PI/2,s:1,L,v:0})}
+ return out}
+function mkBend(g,o){const R=o.R,h=(R+3.9)/2;
+ const arc=(r0,r1,y,m,a=0,l=Math.PI/2)=>{const q=new THREE.Mesh(new THREE.RingGeometry(Math.max(.01,r0),r1,40,1,a,l),m);q.rotation.x=Math.PI/2;q.position.set(-h,y,-h);q.receiveShadow=true;g.add(q)};
+ const f=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95,side:THREE.DoubleSide}),w=f(0xf4f4f4),y=f(0xf2c200),k=f(0xe2e6ea);
+ arc(R-3.75,R+3.75,.045,f(0x454b53));arc(R-3.35,R-3.15,.055,w);arc(R+3.15,R+3.35,.055,w);
+ for(let i=0;i<4;i++)arc(R-.16,R+.16,.058,y,i*Math.PI/8+.06,Math.PI/16);
+ arc(R-3.95,R-3.75,.1,k);arc(R+3.75,R+3.95,.1,k)}
 /* tepi jalan diputus di persimpangan */
 function roadCurbs(g,o,d){const a=o.ry||0,c=Math.cos(a),sn=Math.sin(a),others=OUT.filter(q=>q.t=='road'&&q.id!=o.id).map(q=>outBox(q,q.x,q.z));
  for(const s of[-1,1]){const lz=s*(d.d/2+.12),n=Math.ceil(d.w/.25),step=d.w/n;let from=null;
@@ -876,8 +888,8 @@ function mkPark(g,o){
  if(!parkTex)parkTex=tex(1024,896,(x,W,H)=>{const K=W/24,X=v=>(v+12)*K,Z=v=>(v+10.5)*K,
   R=(cx,cz,w,d,c)=>{x.fillStyle=c;x.fillRect(X(cx-w/2),Z(cz-d/2),w*K,d*K)};
   R(0,0,24,21,'#545b66');for(let i=0;i<14000;i++){x.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.09)';x.fillRect(Math.random()*W,Math.random()*H,2,2)}
-  for(const s of[-1,1]){for(let i=0;i<=5;i++)R(-9+i*3.6,s*5.9,.13,6.4,'#fff');R(0,s*9.1,18.13,.13,'#fff');
-   for(let i=0;i<5;i++){x.fillStyle='#dfe3e8';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText((s<0?'A':'B')+(i+1),X(-7.2+i*3.6),Z(s*3.1))}}
+  for(const s of[-1]){for(let i=0;i<=5;i++)R(-9+i*3.6,s*5.9,.13,6.4,'#fff');R(0,s*9.1,18.13,.13,'#fff');
+   for(let i=0;i<5;i++){x.fillStyle='#dfe3e8';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText('A'+(i+1),X(-7.2+i*3.6),Z(s*3.1))}}
   for(let i=-2.2;i<=2.2;i+=.8)R(10.4,i,2,.4,'#f4f4f4');
   x.strokeStyle='#f2c200';x.lineWidth=5;x.save();x.beginPath();x.rect(X(-11.8),Z(-2.2),2.4*K,4.4*K);x.clip();
   for(let i=-8;i<10;i++){x.beginPath();x.moveTo(X(-11.8+i*.6),Z(2.2));x.lineTo(X(-7.4+i*.6),Z(-2.2));x.stroke()}x.restore();x.strokeRect(X(-11.8),Z(-2.2),2.4*K,4.4*K);
@@ -886,29 +898,33 @@ function mkPark(g,o){
  base.rotation.x=-Math.PI/2;base.position.y=.03;base.receiveShadow=true;g.add(base);
  const put=(v,x,z,ry=0,k=1)=>{v.position.set(x,.03,z);v.rotation.set(0,ry,0);v.scale.setScalar(k);g.add(v);return v};
  const prop=(fn,x,z,k,v)=>{const q=new THREE.Group();fn(q,{v,id:v});return put(q,x,z,v,k)};
- const paint={};const cm=c=>paint[c]||(paint[c]=mat(c,.35,.25));
- const truck=c=>{const v=new THREE.Group();mkTruck(v);if(c)v.traverse(m=>{if(m.isMesh&&m.material===tM.white)m.material=cm(c)});return v};
- const car=c=>{const v=new THREE.Group(),m=cm(c),B=(w,h,d,x,y,z,mm)=>oBox(v,w,h,d,x,y,z,mm);
-  B(4.2,.6,1.95,0,.72,0,m);B(2.3,.62,1.8,-.35,1.32,0,tM.glass);B(1.9,.12,1.84,-.45,1.68,0,m);
-  for(const z of[-.88,.88])for(const x of[-1.45,-.35,.65])B(.12,.62,.06,x,1.32,z,m);
-  for(const z of[-.65,.65]){B(.05,.18,.4,2.12,.8,z,tM.lamp);B(.05,.18,.4,-2.12,.8,z,tM.red)}
-  for(const x of[-1.35,1.35])for(const z of[-.95,.95])for(const[r,w,mm]of[[.4,.3,tM.tire],[.2,.33,tM.alu]]){const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,20),mm);q.rotation.x=Math.PI/2;q.position.set(x,.4,z);q.castShadow=true;v.add(q)}
-  return v};
- const N=-Math.PI/2,S2=Math.PI/2;
- [truck(0),truck(0x2563eb),car(0xdc2626),truck(0),car(0x94a3b8)].forEach((v,i)=>put(v,-7.2+i*3.6,-5.9,N));
- [car(0xf8fafc),car(0x1e3a8a),truck(0xf2b705),null,car(0x334155)].forEach((v,i)=>{const x=-7.2+i*3.6;
-  if(v)put(v,x,5.9,S2);else if(FK.g){const f=FK.g.clone(true);f.visible=true;put(f,x,5.9,Math.PI)}});
- /* taman keliling, pohon, semak, lampu */
- for(const s of[-1,1]){oBox(g,24,.22,1.3,0,.11,s*9.95,oM.curb);oBox(g,23.7,.06,1.05,0,.24,s*9.95,oM.lawn);
-  [-10.8,-5.4,0,5.4,10.8].forEach((x,i)=>prop(mkTree,x,s*9.95,.42,i+1));
-  [-8.1,-2.7,2.7,8.1].forEach((x,i)=>prop(mkBush,x,s*9.95,.55,i+3));
-  prop(mkLamp,-10.6,s*7.8,.65,s<0?N:S2)}
+ for(let i=0;i<5;i++){const v=new THREE.Group();mkTruck(v);put(v,-7.2+i*3.6,-5.9,-Math.PI/2)}
+ if(FK.g)for(const x of[-2.2,1]){const f=FK.g.clone(true);f.visible=true;put(f,x,4.6,0)}
+ const wood=mat(0xb7844a,.9,0),card=mat(0xc9975b,.85,0),steel=mat(0xc3c9d0,.35,.6),blue=mat(0x2563eb,.5,.1),cone=mat(0xf97316,.5,0);
+ /* palet tersusun rapi */
+ for(const x of[-9.6,-7.6,-5.6])for(const z of[4.4,6.6]){oBox(g,1.5,.18,1.5,x,.12,z,wood);
+  for(const dx of[-.36,.36])for(const dz of[-.36,.36]){oBox(g,.68,.62,.68,x+dx,.52,z+dz,card);oBox(g,.68,.62,.68,x+dx,1.16,z+dz,card)}}
+ const cy=(r0,r1,h,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,20),m);q.position.set(x,y,z);q.castShadow=true;g.add(q)};
+ /* toren air */
+ for(const dx of[-.9,.9])for(const dz of[-.9,.9])oBox(g,.14,3.4,.14,9.6+dx,1.7,6.2+dz,oM.pole);
+ for(const y of[1.4,3.4])oBox(g,2.2,.1,2.2,9.6,y,6.2,steel);
+ cy(1.25,1.25,2,9.6,4.45,6.2,steel);cy(.15,1.3,.6,9.6,5.75,6.2,steel);
+ /* pos keamanan */
+ oBox(g,2.2,2.2,2.2,5.4,1.13,6.8,tM.white);oBox(g,2.24,.8,1.6,5.4,1.5,6.8,tM.glass);oBox(g,1.6,.8,2.24,5.4,1.5,6.8,tM.glass);oBox(g,2.8,.22,2.8,5.4,2.34,6.8,blue);
+ /* pagar belakang dan samping */
+ const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/2),hz=z0==z1;
+  for(let i=0;i<=n;i++)oBox(g,.1,1.3,.1,x0+(x1-x0)*i/n,.65,z0+(z1-z0)*i/n,steel);
+  for(const y of[.5,.85,1.2])oBox(g,hz?L:.05,.05,hz?.05:L,(x0+x1)/2,y,(z0+z1)/2,steel)};
+ fence(-11.9,-10.4,11.9,-10.4);fence(-11.9,10.4,11.9,10.4);fence(-11.9,-10.4,-11.9,-2.4);fence(-11.9,2.4,-11.9,10.4);
+ /* pohon sejajar di sisi kanan, lampu di sudut */
+ for(const z of[-8,-5,5,8]){oBox(g,1.2,.2,1.2,11.2,.1,z,oM.lawn);prop(mkTree,11.2,z,.4,1)}
+ for(const z of[-8.6,8.6])prop(mkLamp,-11,z,.65,z<0?-Math.PI/2:Math.PI/2);
  /* rambu P dan kerucut */
  oBox(g,.12,2.4,.12,10.3,1.2,-3.4,oM.pole);
  const ps=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(128,128,x=>{x.fillStyle='#1d4ed8';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.font='bold 96px sans-serif';x.textAlign='center';x.fillText('P',64,98)})}));
  ps.position.set(10.3,2.8,-3.4);ps.scale.set(1,1,1);g.add(ps);
- for(const z of[-3,-1,1,3]){const c=new THREE.Mesh(new THREE.ConeGeometry(.25,.65,16),cm(0xf97316));c.position.set(-9.2,.36,z);c.castShadow=true;g.add(c)}}
-const OMK={park:mkPark,truck:mkTruck,tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
+ for(const x of[-8,-4,0,4,8]){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,16),cone);c.position.set(x,.33,2.5);c.castShadow=true;g.add(c)}}
+const OMK={bend:mkBend,park:mkPark,truck:mkTruck,tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
 function outBox(o,x,z){const d=odim(o),a=o.ry||0,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hx=(c*d.w+s*d.d)/2,hz=(s*d.w+c*d.d)/2,ox=x+d.cx*Math.cos(a),oz=z-d.cx*Math.sin(a);return{x0:ox-hx,x1:ox+hx,z0:oz-hz,z1:oz+hz}}
 function outBad(o,x,z){const b=outBox(o,x,z);if(b.x0<TOT.x0-160||b.x1>TOT.x1+160||b.z0<TOT.z0-160||b.z1>TOT.z1+160)return true;
  for(const q of WB)if(b.x1>q.x0-.5&&b.x0<q.x1+.5&&b.z1>q.z0-.5&&b.z0<q.z1+.5)return true;return false}
@@ -950,6 +966,7 @@ function outEdit(a){const o=OUT.find(q=>q.id==OSEL);if(!o)return;
  if(a=='ok'){outSel(null);return}
  if(a=='del'){OUT=OUT.filter(q=>q.id!=o.id);outSave();outSel(null);outApply();return}
  const n={...o};
+ if(o.t=='bend'&&(a=='big'||a=='small'))return;
  if(a=='rot')n.ry=((o.ry||0)+Math.PI/2)%(Math.PI*2);
  if(a=='big')n.s=Math.min(2.4,(o.s||1)*1.15);if(a=='small')n.s=Math.max(.6,(o.s||1)/1.15);
  if(a=='long')n.L=Math.min(120,(o.L||24)+4);if(a=='short')n.L=Math.max(8,(o.L||24)-4);
