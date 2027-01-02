@@ -171,6 +171,7 @@ body.ui-off #gz,body.fps #gz{display:none!important}
   <button type="button" data-t="palm"><i class="fa-solid fa-leaf"></i><span>Palem</span></button>
   <button type="button" data-t="lamp"><i class="fa-solid fa-lightbulb"></i><span>Lampu jalan</span></button>
   <button type="button" data-t="truck"><i class="fa-solid fa-truck"></i><span>Truk</span></button>
+  <button type="button" id="ocl"><i class="fa-solid fa-trash"></i><span>Hapus semua luar</span></button>
   <button type="button" data-t="park"><i class="fa-solid fa-square-parking"></i><span>Template parkir</span></button>
   <button type="button" data-t="road"><i class="fa-solid fa-road"></i><span>Jalan</span></button>
   <button type="button" data-t="bush"><i class="fa-solid fa-seedling"></i><span>Semak</span></button>
@@ -924,14 +925,29 @@ function mkPark(g,o){
  const ps=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(128,128,x=>{x.fillStyle='#1d4ed8';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.font='bold 96px sans-serif';x.textAlign='center';x.fillText('P',64,98)})}));
  ps.position.set(10.3,2.8,-3.4);ps.scale.set(1,1,1);g.add(ps);
  for(const x of[-8,-4,0,4,8]){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,16),cone);c.position.set(x,.33,2.5);c.castShadow=true;g.add(c)}}
+/* dua jalan lurus yang ujungnya bertemu siku otomatis jadi belokan lengkung */
+function roadFix(){let ubah=false;
+ for(let n=0;n<40;n++){let hit=null;const H=OUT.filter(o=>o.t=='road'&&Math.abs(Math.sin(o.ry||0))<.5),V=OUT.filter(o=>o.t=='road'&&Math.abs(Math.sin(o.ry||0))>.5);
+  for(const A of H){for(const B of V){const c={x:B.x,z:A.z},
+    leg=(o,k)=>{const h=odim(o).w/2,e=[o[k]-h,o[k]+h],i=Math.abs(e[0]-c[k])<Math.abs(e[1]-c[k])?0:1;
+     if(Math.abs(e[i]-c[k])>4.5)return null;const f=e[1-i],d=Math.sign(f-c[k]),len=Math.abs(f-c[k])-3.75;return len<5?null:{d,len}},
+    a=leg(A,'x'),b=leg(B,'z');
+   if(a&&b){hit=[A,B,roadBend({x:c.x+a.d*a.len,z:c.z},c,{x:c.x,z:c.z+b.d*b.len})];break}}
+   if(hit)break}
+  if(!hit)break;OUT=OUT.filter(o=>o!==hit[0]&&o!==hit[1]);OUT.push(...hit[2]);ubah=true}
+ if(ubah){if(!OUT.some(o=>o.id==OSEL))OSEL=null;outSave()}}
 const OMK={bend:mkBend,park:mkPark,truck:mkTruck,tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
 function outBox(o,x,z){const d=odim(o),a=o.ry||0,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hx=(c*d.w+s*d.d)/2,hz=(s*d.w+c*d.d)/2,ox=x+d.cx*Math.cos(a),oz=z-d.cx*Math.sin(a);return{x0:ox-hx,x1:ox+hx,z0:oz-hz,z1:oz+hz}}
 function outBad(o,x,z){const b=outBox(o,x,z);if(b.x0<TOT.x0-160||b.x1>TOT.x1+160||b.z0<TOT.z0-160||b.z1>TOT.z1+160)return true;
- for(const q of WB)if(b.x1>q.x0-.5&&b.x0<q.x1+.5&&b.z1>q.z0-.5&&b.z0<q.z1+.5)return true;return false}
+ for(const q of WB)if(b.x1>q.x0-.5&&b.x0<q.x1+.5&&b.z1>q.z0-.5&&b.z0<q.z1+.5)return true;
+ const jln=t=>t=='road'||t=='bend',besar=t=>t=='park'||t=='truck';
+ for(const q of OUT){if(q.id==o.id||!(besar(o.t)&&(besar(q.t)||(o.t=='park'&&jln(q.t)))||(jln(o.t)&&q.t=='park')))continue;
+  const r=outBox(q,q.x,q.z);if(b.x1>r.x0+.3&&b.x0<r.x1-.3&&b.z1>r.z0+.3&&b.z0<r.z1-.3)return true}
+ return false}
 const OM=new Map(),OPOPEN=()=>!$('#op').hidden;let OSEL=null,OPLACE=null,odrag=null;
 const selBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:0xffc400,depthTest:false,transparent:true}));selBox.renderOrder=9;selBox.visible=false;S.add(selBox);
 function outMake(o){const g=new THREE.Group();g.userData.oid=o.id;OMK[o.t](g,o);g.position.set(o.x,0,o.z);g.rotation.y=o.ry||0;if(o.t!='road')g.scale.setScalar(o.s||1);return g}
-function outApply(){for(const g of[...OUTG.children]){OUTG.remove(g);g.traverse(m=>{if(m.isMesh&&m.geometry!==U&&m.geometry!==oS)m.geometry.dispose()})}OM.clear();
+function outApply(){roadFix();for(const g of[...OUTG.children]){OUTG.remove(g);g.traverse(m=>{if(m.isMesh&&m.geometry!==U&&m.geometry!==oS)m.geometry.dispose()})}OM.clear();
  for(const o of OUT){const g=outMake(o);{const bb=outBox(o,o.x,o.z);g.visible=!WB.some(q=>bb.x1>q.x0-.5&&bb.x0<q.x1+.5&&bb.z1>q.z0-.5&&bb.z0<q.z1+.5)}OUTG.add(g);OM.set(o.id,g)}
  outSel(OSEL)}
 function outBoxAt(o,x,z,ok){const d=odim(o),a=o.ry||0;selBox.visible=true;selBox.scale.set(d.w,d.h,d.d);selBox.rotation.y=a;selBox.position.set(x+d.cx*Math.cos(a),d.h/2,z-d.cx*Math.sin(a));selBox.material.color.set(ok===false?0xff3b3b:0xffc400)}
@@ -948,7 +964,7 @@ function outTap(e){if(!OPOPEN()){const h=outHit(e);if(h!=null){outOpen(true);out
  if(OPLACE){gp.constant=0;const g=ground(e);if(!g)return true;
   if(OPLACE=='road'){roadTap(g);return true}
   const o={id:newId(),t:OPLACE,x:Math.round(g.x*2)/2,z:Math.round(g.z*2)/2,ry:0,s:1,L:24,v:Math.floor(Math.random()*1000)};
-  if(outBad(o,o.x,o.z)){toast('Tidak bisa menaruh di dalam gudang');return true}
+  if(outBad(o,o.x,o.z)){toast('Tempat ini sudah terisi atau terlalu dekat gudang');return true}
   if(OUT.length>=300){toast('Maksimal 300 objek luar');return true}
   OUT.push(o);outSave();outApply();outSel(o.id);return true}
  const h=outHit(e);if(h!=null){outSel(h);return true}
@@ -960,7 +976,7 @@ function outMove(e){gp.constant=0;const g=ground(e);if(!g)return;const d=odrag;
  d.nx=Math.round((g.x-d.gx)*2)/2;d.nz=Math.round((g.z-d.gz)*2)/2;d.ok=!outBad(d.o,d.nx,d.nz);
  const gr=OM.get(d.o.id);if(gr)gr.position.set(d.nx,0,d.nz);outBoxAt(d.o,d.nx,d.nz,d.ok)}
 function outUp(e){const d=odrag;odrag=null;
- if(e.type=='pointerup'&&moved>2){if(d.ok){d.o.x=d.nx;d.o.z=d.nz;outSave()}else toast('Tidak bisa di dalam gudang')}
+ if(e.type=='pointerup'&&moved>2){if(d.ok){d.o.x=d.nx;d.o.z=d.nz;outSave()}else toast('Tempat ini sudah terisi atau terlalu dekat gudang')}
  outApply();outSel(d.o.id)}
 function outEdit(a){const o=OUT.find(q=>q.id==OSEL);if(!o)return;
  if(a=='ok'){outSel(null);return}
@@ -972,6 +988,7 @@ function outEdit(a){const o=OUT.find(q=>q.id==OSEL);if(!o)return;
  if(a=='long')n.L=Math.min(120,(o.L||24)+4);if(a=='short')n.L=Math.max(8,(o.L||24)-4);
  if(outBad(n,n.x,n.z)){toast('Terlalu dekat / menabrak gudang');return}
  Object.assign(o,n);outSave();outApply()}
+$('#ocl').onclick=e=>{e.stopPropagation();if(!ok('ocl','Hapus semua jalan, parkir, dan hiasan luar?'))return;OUT=[];OPLACE=null;outSave();outSel(null);outApply();outTypes()};
 function outOpen(v){const p=$('#op');p.hidden=!v;$('#vo').classList.toggle('on',v);if(!v){OPLACE=null;outSel(null)}outTypes();outHint()}
 function outTypes(){document.querySelectorAll('#op .opt button').forEach(b=>b.classList.toggle('on',b.dataset.t==OPLACE))}
 $('#vo').onclick=()=>outOpen($('#op').hidden);$('#opx').onclick=()=>outOpen(false);
