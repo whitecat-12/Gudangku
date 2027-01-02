@@ -57,7 +57,7 @@ input,select,textarea,button{font-size:16px}
 #dt{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #bar #vm{font-size:18px}#bar #vm.on{background:var(--ac);color:#fff}
 #stat{z-index:6}#wh{position:fixed;left:12px;top:calc(62px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 80px);z-index:4}
-#wh button{background:var(--bg);border:1px solid var(--bd);min-height:36px;padding:0 12px;border-radius:999px;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#wh .on{background:var(--ac);color:#fff;font-weight:700;border-color:var(--ac)}
+#wh button{background:var(--bg);border:1px solid var(--bd);min-height:36px;padding:0 12px;border-radius:999px;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#wh [data-del]{display:inline-block;margin:0 -6px 0 8px;padding:4px 7px;border-radius:999px;background:var(--er);color:#fff;font-size:11px;font-weight:700;line-height:1}#wh .on{background:var(--ac);color:#fff;font-weight:700;border-color:var(--ac)}
 #hd{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:7;width:36px;height:36px;border-radius:50%;padding:0;background:var(--bg);border:1px solid var(--bd);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:16px;opacity:.85}
 #bar{top:calc(56px + env(safe-area-inset-top,0px));padding:3px;gap:2px;border-radius:12px;opacity:.88}#bar button{min-height:34px;width:36px;font-size:9px;border-radius:8px}#bar #v3,#bar #vt,#bar #vf,#bar #vm,#bar #vs,#bar #va{font-size:14px}
 #nv{padding:3px;gap:0;border-radius:12px;opacity:.88}#nv button{width:34px;height:34px;font-size:15px}
@@ -170,6 +170,8 @@ body.ui-off #gz,body.fps #gz{display:none!important}
   <button type="button" data-t="tree"><i class="fa-solid fa-tree"></i><span>Pohon</span></button>
   <button type="button" data-t="palm"><i class="fa-solid fa-leaf"></i><span>Palem</span></button>
   <button type="button" data-t="lamp"><i class="fa-solid fa-lightbulb"></i><span>Lampu jalan</span></button>
+  <button type="button" data-t="truck"><i class="fa-solid fa-truck"></i><span>Truk</span></button>
+  <button type="button" data-t="park"><i class="fa-solid fa-square-parking"></i><span>Template parkir</span></button>
   <button type="button" data-t="road"><i class="fa-solid fa-road"></i><span>Jalan</span></button>
   <button type="button" data-t="bush"><i class="fa-solid fa-seedling"></i><span>Semak</span></button>
   <button type="button" data-t="garden"><i class="fa-solid fa-spa"></i><span>Taman</span></button>
@@ -722,9 +724,9 @@ $('#rdel').onclick=()=>{if(!selRack)return;const b=$('#rdel');if(delRack(selRack
 $('#dfb').onclick=()=>{if(!own()){toast(NOOWN);cfgUI();return}const f=+$('#df').value;if(cfg.fl<2){toast('Minimal 1 lantai');return}
  if(!ok('df'+f,'Hapus lantai '+(f+1)+'?'))return;
  items.forEach(i=>{const P=cfg.racks*cfg.fl,w=Math.floor(i.r/P),l=i.r%P,fl=Math.floor(l/cfg.racks),k=l%cfg.racks;if(fl==f)i.r=1e6;else i.r=w*cfg.racks*(cfg.fl-1)+(fl>f?fl-1:fl)*cfg.racks+k});cfg.fl--;afterDel('Lantai '+(f+1)+' dihapus')};
-function renderWH(){$('#wh').innerHTML=WH.map((w,i)=>`<button data-i="${i}" class="${i==cur?'on':''}">${esc(w.n)}${i==cur?' · Aktif':''}</button>`).join('')+'<button data-add="1">+ Gudang</button>'}
+function renderWH(){$('#wh').innerHTML=WH.map((w,i)=>`<button data-i="${i}" class="${i==cur?'on':''}">${esc(w.n)}${i==cur?' · Aktif':''}<span data-del="1" title="Hapus gudang" aria-label="Hapus gudang">✕</span></button>`).join('')+'<button data-add="1">+ Gudang</button>'}
 function addWH(){if(CL.on)return CL.create();if(WH.length>=10){toast('Maksimal 10 gudang');return}sync();let n=WH.length+1;while(WH.some(w=>w.n=='Gudang '+n))n++;WH.push({n:'Gudang '+n,cfg:{racks:0,cap:cfg.cap,bays:6,lv:4,fl:1,aw:30,ad:20},items:[]});cur=WH.length-1;ctx(cur);select(null);cfgUI();build();fillSel();commit();renderWH();home();toast(WH[cur].n+' ditambahkan di sebelah kanan')}
-$('#wh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return addWH();const i=+b.dataset.i;if(i!=cur){activate(i);select(null)}focusWH(i);toast(WH[i].n+' aktif')};
+$('#wh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)return addWH();const i=+b.dataset.i;if(i!=cur){activate(i);select(null)}if(e.target.closest('[data-del]')){renderWH();$('#dw').click();return}focusWH(i);toast(WH[i].n+' aktif')};
 $('#dw').onclick=()=>{if(WH.length<2){toast('Minimal 1 gudang');return}if(!ok('dw'+cur,'Hapus '+WH[cur].n+' beserta isinya?'))return;WH.splice(cur,1);renum();cur=Math.max(0,cur-1);ctx(cur);selId=null;$('#dt').hidden=true;cellHl.visible=false;cfgUI();build();fillSel();commit();renderWH();home();toast('Gudang dihapus')};
 $('#vk').onclick=addRight;$('#vl').onclick=()=>setDim('fl',cfg.fl+1);$('#vw').onclick=addWH;
 document.querySelectorAll('#nv button[data-a]').forEach(b=>{const a=b.dataset.a,f=()=>{if(a=='l')go.th+=.12;if(a=='r')go.th-=.12;if(a=='i')go.r=clamp(go.r*.93,4,400);if(a=='o')go.r=clamp(go.r*1.07,4,400);if(a=='h'){vi=0;$('#v3').textContent='3D';home(0)}if(a=='u')go.ph=clamp(go.ph-.08,.02,1.52);if(a=='d')go.ph=clamp(go.ph+.08,.02,1.52)};let t;b.onpointerdown=e=>{e.preventDefault();f();if(a!='h')t=setInterval(f,50)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearInterval(t)});
@@ -753,10 +755,10 @@ const cy=(p,r,h,x,y,z,m,ax,sg=16)=>{const o=new THREE.Mesh(new THREE.CylinderGeo
    ============================================================ */
 const OUTG=new THREE.Group();S.add(OUTG);
 const OD={tree:{n:'Pohon',w:1.9,d:1.9,h:5,cx:0},palm:{n:'Palem',w:2.6,d:2.6,h:6.2,cx:0},lamp:{n:'Lampu jalan',w:2.3,d:.6,h:6.6,cx:.8},
- bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0}};
+ bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0},truck:{n:'Truk pendingin',w:5.8,d:2.8,h:3.3,cx:0},park:{n:'Area parkir',w:20,d:18.4,h:3.3,cx:0}};
 let OUT=[];try{const a=JSON.parse(localStorage.getItem('wh3d_out'));if(Array.isArray(a))OUT=a.filter(o=>o&&OD[o.t]&&isFinite(o.x)&&isFinite(o.z))}catch(e){}
 const outSave=()=>{try{localStorage.setItem('wh3d_out',JSON.stringify(OUT))}catch(e){}};
-const odim=o=>{const d=OD[o.t];if(o.t=='road')return{w:clamp(o.L||24,8,120),d:d.d,h:d.h,cx:0};const s=o.s||1;return{w:d.w*s,d:d.d*s,h:d.h*s,cx:d.cx*s}};
+const odim=o=>{const d=OD[o.t];if(o.t=='road')return{w:clamp(o.L||24,7.5,120),d:d.d,h:d.h,cx:0};const s=o.s||1;return{w:d.w*s,d:d.d*s,h:d.h*s,cx:d.cx*s}};
 const rs=k=>{const x=Math.sin(k*12.9898)*43758.5453;return x-Math.floor(x)};
 const oM={conc:mat(0x9aa1a8,.9,.05),soil:mat(0x4a3a2c,1,0),trunk:mat(0x6b4a2f,.95,0),curb:mat(0xe2e6ea,.8,0),
  g:[mat(0x2f7d31,.85,0),mat(0x3b8d3c,.85,0),mat(0x286b2f,.85,0),mat(0x4a9a45,.85,0)],palm:mat(0x2f8a3a,.8,0),lawn:mat(0x4f8c3a,1,0),
@@ -800,8 +802,92 @@ function mkRoad(g,o){
  const d=odim(o),t=roadTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(d.w/8,1);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.d),new THREE.MeshStandardMaterial({map:t,roughness:.95,metalness:0}));
  m.rotation.x=-Math.PI/2;m.position.y=.034+(Math.abs(o.id)%9)*.0012;m.receiveShadow=true;g.add(m);
- for(const s of[-1,1])oBox(g,d.w,.12,.25,0,.06,s*(d.d/2+.12),oM.curb)}
-const OMK={tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
+ roadCurbs(g,o,d)}
+const tM={white:mat(0xf1f0ec,.38,.12),box:mat(0xe4e5e6,.5,.1),alu:mat(0xaeb4ba,.35,.7),dark:mat(0x25272b,.65,.25),tire:mat(0x17181a,.92,0),
+ glass:mat(0x1d2a36,.08,.75),lamp:mat(0xfff1c9,.2,.2),amber:mat(0xf59e0b,.3,.2),red:mat(0xc62828,.35,.2)};
+function mkTruck(g){
+ const B=(w,h,d,x,y,z,m)=>oBox(g,w,h,d,x,y,z,m);
+ const ext=(pts,depth,m,bv=.07)=>{const h=new THREE.Shape();pts.forEach((p,i)=>i?h.lineTo(p[0],p[1]):h.moveTo(p[0],p[1]));
+  const q=new THREE.ExtrudeGeometry(h,{depth:depth-2*bv,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:3});q.translate(0,0,-(depth-2*bv)/2);
+  const o=new THREE.Mesh(q,m);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const cyl=(r,l,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,28),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+ /* kabin (depan = +x) */
+ ext([[.95,.72],[2.75,.72],[2.78,1.5],[2.35,2.38],[2.1,2.48],[.95,2.48]],2.25,tM.white,.12);
+ /* kaca depan miring + wiper */
+ const ws=new THREE.Group();ws.position.set(2.575,1.94,0);ws.rotation.z=Math.atan2(.43,.88);g.add(ws);
+ oBox(ws,.04,.86,2.04,.01,0,0,tM.dark);oBox(ws,.04,.74,1.92,.03,0,0,tM.glass);
+ for(const z of[-.45,.45])oBox(ws,.03,.03,.7,.065,-.3,z,tM.dark);
+ for(const s of[-1,1]){const z=s*1.13;
+  const win=ext([[1.35,1.6],[2.5,1.6],[2.22,2.22],[1.35,2.22]],.04,tM.glass,.008);win.position.z=z;
+  B(.025,1.5,.02,1.22,1.55,z,tM.alu);B(.025,.75,.02,2.62,1.15,z,tM.alu);B(.28,.08,.05,1.5,1.42,z,tM.dark);
+  B(.06,.06,.4,2.5,1.75,s*1.3,tM.dark);B(.16,.55,.2,2.52,1.68,s*1.52,tM.dark);
+  /* lampu depan & sein */
+  B(.06,.26,.34,2.79,1.02,s*.8,tM.lamp);B(.06,.26,.12,2.79,1.02,s*1.02,tM.amber);
+  /* tangki, lampu belakang, lumpur */
+  B(.9,.42,.3,.15,.66,s*.92,tM.dark);B(.06,.22,.3,-2.86,.78,s*.85,tM.red);B(.08,.55,.5,-2.45,.55,s*.98,tM.dark)}
+ /* gril, bumper, plat */
+ for(let i=0;i<4;i++)B(.06,.055,.9,2.8,.9+i*.09,0,tM.dark);
+ B(.3,.38,2.38,2.75,.56,0,tM.dark);B(.04,.16,.6,2.91,.54,0,tM.alu);
+ /* sasis */
+ for(const z of[-.6,.6])B(5.1,.2,.16,-.2,.68,z,tM.dark);
+ /* roda + pelek + sepatbor */
+ for(const x of[1.9,-1.7])for(const s of[-1,1]){cyl(.5,.4,x,.5,s*1.02,tM.tire);cyl(.28,.43,x,.5,s*1.02,tM.alu);cyl(.17,.45,x,.5,s*1.02,tM.dark);cyl(.08,.49,x,.5,s*1.02,tM.alu);
+  const f=new THREE.Mesh(new THREE.TorusGeometry(.6,.09,8,24,Math.PI),tM.dark);f.position.set(x,.5,s*1.1);f.castShadow=true;g.add(f)}
+ /* boks pendingin + rangka aluminium */
+ B(3.6,2.18,2.42,-1.05,2.01,0,tM.box);
+ for(const z of[-1.21,1.21]){for(const y of[.93,3.09])B(3.68,.1,.1,-1.05,y,z,tM.alu);for(const x of[-2.84,.74])B(.1,2.26,.1,x,2.01,z,tM.alu)}
+ for(const x of[-2.84,.74])for(const y of[.93,3.09])B(.1,.1,2.42,x,y,0,tM.alu);
+ /* pintu belakang */
+ B(.02,2.05,.03,-2.86,2.01,0,tM.dark);for(const z of[-.5,-.2,.2,.5])B(.04,1.9,.035,-2.875,2,z,tM.alu);
+ /* unit pendingin di atas kabin */
+ ext([[.78,2.58],[1.62,2.58],[1.75,2.75],[1.72,3.1],[1.55,3.2],[.78,3.2]],1.75,tM.white,.1);
+ for(const z of[-.38,.38])for(let i=0;i<4;i++)B(.04,.055,.62,1.755,2.75+i*.095,z,tM.dark);
+ B(.3,.14,.9,1.05,2.52,0,tM.dark)}
+/* ---------- jalan: ketuk awal lalu ketuk akhir ---------- */
+let RA=null;
+function roadSnap(x,z){let best=null,bd=4;
+ for(const o of OUT){if(o.t!='road')continue;const a=o.ry||0,ux=Math.cos(a),uz=-Math.sin(a),h=odim(o).w/2,
+  t=clamp((x-o.x)*ux+(z-o.z)*uz,-h,h),e=Math.abs(t)>h-4?Math.sign(t)*(h-3.75):t,px=o.x+ux*e,pz=o.z+uz*e,d=Math.hypot(x-px,z-pz);
+  if(d<bd){bd=d;best={x:px,z:pz}}}
+ return best||{x:Math.round(x),z:Math.round(z)}}
+function roadSeg(a,b){const hor=Math.abs(b.x-a.x)>=Math.abs(b.z-a.z),len=hor?Math.abs(b.x-a.x):Math.abs(b.z-a.z);
+ return{id:newId(),t:'road',x:(a.x+b.x)/2,z:(a.z+b.z)/2,ry:hor?0:Math.PI/2,s:1,L:Math.min(120,len+7.5),v:0}}
+function roadTap(g){const p=roadSnap(g.x,g.z);
+ if(!RA){const m={t:'road',L:7.5,ry:0};if(outBad(m,p.x,p.z)){toast('Titik awal terlalu dekat gudang');return}RA=p;outBoxAt(m,p.x,p.z,true);outHint();return}
+ const dx=Math.abs(p.x-RA.x),dz=Math.abs(p.z-RA.z);if(Math.max(dx,dz)<2){toast('Ketuk titik akhir yang lebih jauh');return}
+ if(Math.max(dx,dz)>112){toast('Terlalu panjang, maksimal 112 m sekali buat');return}
+ let plans;
+ if(Math.min(dx,dz)<4){const e=dx>=dz?{x:p.x,z:RA.z}:{x:RA.x,z:p.z};plans=[[[RA,e]]]}
+ else plans=[{x:p.x,z:RA.z},{x:RA.x,z:p.z}].map(c=>[[RA,c],[c,p]]);
+ for(const pl of plans){const seg=pl.map(q=>roadSeg(q[0],q[1]));
+  if(seg.some(o=>outBad(o,o.x,o.z))||OUT.length+seg.length>300)continue;
+  OUT.push(...seg);RA=null;selBox.visible=false;outSave();outApply();outHint();toast('Jalan dibuat');return}
+ toast('Jalur menabrak gudang, pilih titik akhir lain')}
+/* tepi jalan diputus di persimpangan */
+function roadCurbs(g,o,d){const a=o.ry||0,c=Math.cos(a),sn=Math.sin(a),others=OUT.filter(q=>q.t=='road'&&q.id!=o.id).map(q=>outBox(q,q.x,q.z));
+ for(const s of[-1,1]){const lz=s*(d.d/2+.12),n=Math.ceil(d.w/.25),step=d.w/n;let from=null;
+  for(let i=0;i<=n;i++){const lx=-d.w/2+(i+.5)*step,wx0=o.x+lx*c+lz*sn,wz0=o.z-lx*sn+lz*c,
+    free=i<n&&!others.some(b=>wx0>b.x0-.15&&wx0<b.x1+.15&&wz0>b.z0-.15&&wz0<b.z1+.15);
+   if(free&&from===null)from=i;
+   if(!free&&from!==null){oBox(g,(i-from)*step,.12,.25,-d.w/2+(from+i)/2*step,.06,lz,oM.curb);from=null}}}}
+/* template parkir: 2 baris x 5 petak, kendaraan dari model yang sudah ada */
+function mkPark(g){
+ const asp=mat(0x50565f,.95,0),wht=mat(0xf4f4f4,.8,0),yel=mat(0xf2c200,.8,0);
+ const flat=(w,d,x,z,m,y)=>{const o=oBox(g,w,.02,d,x,y,z,m);o.castShadow=false;return o};
+ flat(20,18.4,0,0,asp,.022);
+ for(const s of[-1,1]){for(let i=0;i<=5;i++)flat(.14,6.4,-9+i*3.6,s*5.9,wht,.04);
+  flat(18.14,.14,0,s*9.1,wht,.04);
+  for(let i=0;i<5;i++)flat(1.8,.22,-7.2+i*3.6,s*8.7,yel,.05);
+  oBox(g,20,.14,.25,0,.07,s*9.25,oM.curb)}
+ for(const x of[-5,0,5])flat(2.2,.16,x,0,yel,.04);
+ const put=(v,x,z,ry)=>{v.position.set(x,.03,z);v.rotation.set(0,ry,0);g.add(v)};
+ const truk=()=>{const v=new THREE.Group();mkTruck(v);return v};
+ /* semua hidung kendaraan menghadap lorong tengah */
+ for(let i=0;i<5;i++){const x=-7.2+i*3.6;
+  put(truk(),x,-5.9,-Math.PI/2);
+  if(i<3)put(truk(),x,5.9,Math.PI/2);
+  else if(FK.g){const f=FK.g.clone(true);f.visible=true;put(f,x,5.9,Math.PI)}}}
+const OMK={park:mkPark,truck:mkTruck,tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
 function outBox(o,x,z){const d=odim(o),a=o.ry||0,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hx=(c*d.w+s*d.d)/2,hz=(s*d.w+c*d.d)/2,ox=x+d.cx*Math.cos(a),oz=z-d.cx*Math.sin(a);return{x0:ox-hx,x1:ox+hx,z0:oz-hz,z1:oz+hz}}
 function outBad(o,x,z){const b=outBox(o,x,z);if(b.x0<TOT.x0-160||b.x1>TOT.x1+160||b.z0<TOT.z0-160||b.z1>TOT.z1+160)return true;
  for(const q of WB)if(b.x1>q.x0-.5&&b.x0<q.x1+.5&&b.z1>q.z0-.5&&b.z0<q.z1+.5)return true;return false}
@@ -812,7 +898,7 @@ function outApply(){for(const g of[...OUTG.children]){OUTG.remove(g);g.traverse(
  for(const o of OUT){const g=outMake(o);{const bb=outBox(o,o.x,o.z);g.visible=!WB.some(q=>bb.x1>q.x0-.5&&bb.x0<q.x1+.5&&bb.z1>q.z0-.5&&bb.z0<q.z1+.5)}OUTG.add(g);OM.set(o.id,g)}
  outSel(OSEL)}
 function outBoxAt(o,x,z,ok){const d=odim(o),a=o.ry||0;selBox.visible=true;selBox.scale.set(d.w,d.h,d.d);selBox.rotation.y=a;selBox.position.set(x+d.cx*Math.cos(a),d.h/2,z-d.cx*Math.sin(a));selBox.material.color.set(ok===false?0xff3b3b:0xffc400)}
-function outHint(){const h=$('#oh');if(OPLACE)h.textContent='Ketuk lahan untuk menaruh '+OD[OPLACE].n+'. Ketuk jenis yang sama lagi untuk berhenti.';
+function outHint(){const h=$('#oh');if(OPLACE!='road')RA=null;if(OPLACE=='road')h.textContent=RA?'Sekarang ketuk titik akhir jalan. Beda arah akan otomatis jadi belokan.':'Ketuk titik awal jalan (dekat jalan lain akan otomatis tersambung).';else if(OPLACE)h.textContent='Ketuk lahan untuk menaruh '+OD[OPLACE].n+'. Ketuk jenis yang sama lagi untuk berhenti.';
  else if(OSEL!=null)h.textContent='Tarik objek (pohon, lampu, jalan, dll) untuk memindahkan. Tekan Selesai untuk melepas pilihan.';
  else h.textContent='Pilih jenis di atas, lalu ketuk lahan di luar gudang untuk menambah. Sentuh & tarik objek untuk menggeser, ketuk untuk mengubah/hapus.'}
 function outSel(id){OSEL=id;const o=OUT.find(q=>q.id==id);
@@ -823,6 +909,7 @@ function outHit(e){v2.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);r
  for(const h of rc.intersectObjects(OUTG.children,true)){let o=h.object;while(o.parent&&o.parent!==OUTG)o=o.parent;if(o.visible&&o.userData.oid!=null)return o.userData.oid}return null}
 function outTap(e){if(!OPOPEN()){const h=outHit(e);if(h!=null){outOpen(true);outSel(h);return true}return false}
  if(OPLACE){gp.constant=0;const g=ground(e);if(!g)return true;
+  if(OPLACE=='road'){roadTap(g);return true}
   const o={id:newId(),t:OPLACE,x:Math.round(g.x*2)/2,z:Math.round(g.z*2)/2,ry:0,s:1,L:24,v:Math.floor(Math.random()*1000)};
   if(outBad(o,o.x,o.z)){toast('Tidak bisa menaruh di dalam gudang');return true}
   if(OUT.length>=300){toast('Maksimal 300 objek luar');return true}
