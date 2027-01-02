@@ -755,7 +755,7 @@ const cy=(p,r,h,x,y,z,m,ax,sg=16)=>{const o=new THREE.Mesh(new THREE.CylinderGeo
    ============================================================ */
 const OUTG=new THREE.Group();S.add(OUTG);
 const OD={tree:{n:'Pohon',w:1.9,d:1.9,h:5,cx:0},palm:{n:'Palem',w:2.6,d:2.6,h:6.2,cx:0},lamp:{n:'Lampu jalan',w:2.3,d:.6,h:6.6,cx:.8},
- bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0},truck:{n:'Truk pendingin',w:5.8,d:2.8,h:3.3,cx:0},park:{n:'Area parkir',w:20,d:18.4,h:3.3,cx:0}};
+ bush:{n:'Semak',w:1.8,d:1.2,h:1.2,cx:0},garden:{n:'Taman',w:6.2,d:3.2,h:1.2,cx:0},road:{n:'Jalan',w:24,d:7.5,h:.3,cx:0},truck:{n:'Truk pendingin',w:5.8,d:2.8,h:3.3,cx:0},park:{n:'Area parkir',w:24,d:21.4,h:3.3,cx:0}};
 let OUT=[];try{const a=JSON.parse(localStorage.getItem('wh3d_out'));if(Array.isArray(a))OUT=a.filter(o=>o&&OD[o.t]&&isFinite(o.x)&&isFinite(o.z))}catch(e){}
 const outSave=()=>{try{localStorage.setItem('wh3d_out',JSON.stringify(OUT))}catch(e){}};
 const odim=o=>{const d=OD[o.t];if(o.t=='road')return{w:clamp(o.L||24,7.5,120),d:d.d,h:d.h,cx:0};const s=o.s||1;return{w:d.w*s,d:d.d*s,h:d.h*s,cx:d.cx*s}};
@@ -870,23 +870,44 @@ function roadCurbs(g,o,d){const a=o.ry||0,c=Math.cos(a),sn=Math.sin(a),others=OU
     free=i<n&&!others.some(b=>wx0>b.x0-.15&&wx0<b.x1+.15&&wz0>b.z0-.15&&wz0<b.z1+.15);
    if(free&&from===null)from=i;
    if(!free&&from!==null){oBox(g,(i-from)*step,.12,.25,-d.w/2+(from+i)/2*step,.06,lz,oM.curb);from=null}}}}
-/* template parkir: 2 baris x 5 petak, kendaraan dari model yang sudah ada */
-function mkPark(g){
- const asp=mat(0x50565f,.95,0),wht=mat(0xf4f4f4,.8,0),yel=mat(0xf2c200,.8,0);
- const flat=(w,d,x,z,m,y)=>{const o=oBox(g,w,.02,d,x,y,z,m);o.castShadow=false;return o};
- flat(20,18.4,0,0,asp,.022);
- for(const s of[-1,1]){for(let i=0;i<=5;i++)flat(.14,6.4,-9+i*3.6,s*5.9,wht,.04);
-  flat(18.14,.14,0,s*9.1,wht,.04);
-  for(let i=0;i<5;i++)flat(1.8,.22,-7.2+i*3.6,s*8.7,yel,.05);
-  oBox(g,20,.14,.25,0,.07,s*9.25,oM.curb)}
- for(const x of[-5,0,5])flat(2.2,.16,x,0,yel,.04);
- const put=(v,x,z,ry)=>{v.position.set(x,.03,z);v.rotation.set(0,ry,0);g.add(v)};
- const truk=()=>{const v=new THREE.Group();mkTruck(v);return v};
- /* semua hidung kendaraan menghadap lorong tengah */
- for(let i=0;i<5;i++){const x=-7.2+i*3.6;
-  put(truk(),x,-5.9,-Math.PI/2);
-  if(i<3)put(truk(),x,5.9,Math.PI/2);
-  else if(FK.g){const f=FK.g.clone(true);f.visible=true;put(f,x,5.9,Math.PI)}}}
+/* template parkir: aspal bermarka, kendaraan beragam, taman, lampu */
+let parkTex=null;
+function mkPark(g,o){
+ if(!parkTex)parkTex=tex(1024,896,(x,W,H)=>{const K=W/24,X=v=>(v+12)*K,Z=v=>(v+10.5)*K,
+  R=(cx,cz,w,d,c)=>{x.fillStyle=c;x.fillRect(X(cx-w/2),Z(cz-d/2),w*K,d*K)};
+  R(0,0,24,21,'#545b66');for(let i=0;i<14000;i++){x.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.09)';x.fillRect(Math.random()*W,Math.random()*H,2,2)}
+  for(const s of[-1,1]){for(let i=0;i<=5;i++)R(-9+i*3.6,s*5.9,.13,6.4,'#fff');R(0,s*9.1,18.13,.13,'#fff');
+   for(let i=0;i<5;i++){x.fillStyle='#dfe3e8';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText((s<0?'A':'B')+(i+1),X(-7.2+i*3.6),Z(s*3.1))}}
+  for(let i=-2.2;i<=2.2;i+=.8)R(10.4,i,2,.4,'#f4f4f4');
+  x.strokeStyle='#f2c200';x.lineWidth=5;x.save();x.beginPath();x.rect(X(-11.8),Z(-2.2),2.4*K,4.4*K);x.clip();
+  for(let i=-8;i<10;i++){x.beginPath();x.moveTo(X(-11.8+i*.6),Z(2.2));x.lineTo(X(-7.4+i*.6),Z(-2.2));x.stroke()}x.restore();x.strokeRect(X(-11.8),Z(-2.2),2.4*K,4.4*K);
+  x.fillStyle='#fff';for(const [cx,dir] of[[-4.5,1],[4.5,-1]]){R(cx,0,2,.22,'#fff');x.beginPath();x.moveTo(X(cx+dir*1.8),Z(0));x.lineTo(X(cx+dir*.8),Z(-.55));x.lineTo(X(cx+dir*.8),Z(.55));x.fill()}});
+ const base=new THREE.Mesh(new THREE.PlaneGeometry(24,21),new THREE.MeshStandardMaterial({map:parkTex,roughness:.95}));
+ base.rotation.x=-Math.PI/2;base.position.y=.03;base.receiveShadow=true;g.add(base);
+ const put=(v,x,z,ry=0,k=1)=>{v.position.set(x,.03,z);v.rotation.set(0,ry,0);v.scale.setScalar(k);g.add(v);return v};
+ const prop=(fn,x,z,k,v)=>{const q=new THREE.Group();fn(q,{v,id:v});return put(q,x,z,v,k)};
+ const paint={};const cm=c=>paint[c]||(paint[c]=mat(c,.35,.25));
+ const truck=c=>{const v=new THREE.Group();mkTruck(v);if(c)v.traverse(m=>{if(m.isMesh&&m.material===tM.white)m.material=cm(c)});return v};
+ const car=c=>{const v=new THREE.Group(),m=cm(c),B=(w,h,d,x,y,z,mm)=>oBox(v,w,h,d,x,y,z,mm);
+  B(4.2,.6,1.95,0,.72,0,m);B(2.3,.62,1.8,-.35,1.32,0,tM.glass);B(1.9,.12,1.84,-.45,1.68,0,m);
+  for(const z of[-.88,.88])for(const x of[-1.45,-.35,.65])B(.12,.62,.06,x,1.32,z,m);
+  for(const z of[-.65,.65]){B(.05,.18,.4,2.12,.8,z,tM.lamp);B(.05,.18,.4,-2.12,.8,z,tM.red)}
+  for(const x of[-1.35,1.35])for(const z of[-.95,.95])for(const[r,w,mm]of[[.4,.3,tM.tire],[.2,.33,tM.alu]]){const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,20),mm);q.rotation.x=Math.PI/2;q.position.set(x,.4,z);q.castShadow=true;v.add(q)}
+  return v};
+ const N=-Math.PI/2,S2=Math.PI/2;
+ [truck(0),truck(0x2563eb),car(0xdc2626),truck(0),car(0x94a3b8)].forEach((v,i)=>put(v,-7.2+i*3.6,-5.9,N));
+ [car(0xf8fafc),car(0x1e3a8a),truck(0xf2b705),null,car(0x334155)].forEach((v,i)=>{const x=-7.2+i*3.6;
+  if(v)put(v,x,5.9,S2);else if(FK.g){const f=FK.g.clone(true);f.visible=true;put(f,x,5.9,Math.PI)}});
+ /* taman keliling, pohon, semak, lampu */
+ for(const s of[-1,1]){oBox(g,24,.22,1.3,0,.11,s*9.95,oM.curb);oBox(g,23.7,.06,1.05,0,.24,s*9.95,oM.lawn);
+  [-10.8,-5.4,0,5.4,10.8].forEach((x,i)=>prop(mkTree,x,s*9.95,.42,i+1));
+  [-8.1,-2.7,2.7,8.1].forEach((x,i)=>prop(mkBush,x,s*9.95,.55,i+3));
+  prop(mkLamp,-10.6,s*7.8,.65,s<0?N:S2)}
+ /* rambu P dan kerucut */
+ oBox(g,.12,2.4,.12,10.3,1.2,-3.4,oM.pole);
+ const ps=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(128,128,x=>{x.fillStyle='#1d4ed8';x.fillRect(0,0,128,128);x.fillStyle='#fff';x.font='bold 96px sans-serif';x.textAlign='center';x.fillText('P',64,98)})}));
+ ps.position.set(10.3,2.8,-3.4);ps.scale.set(1,1,1);g.add(ps);
+ for(const z of[-3,-1,1,3]){const c=new THREE.Mesh(new THREE.ConeGeometry(.25,.65,16),cm(0xf97316));c.position.set(-9.2,.36,z);c.castShadow=true;g.add(c)}}
 const OMK={park:mkPark,truck:mkTruck,tree:mkTree,palm:mkPalm,lamp:mkLamp,bush:mkBush,garden:mkGarden,road:mkRoad};
 function outBox(o,x,z){const d=odim(o),a=o.ry||0,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hx=(c*d.w+s*d.d)/2,hz=(s*d.w+c*d.d)/2,ox=x+d.cx*Math.cos(a),oz=z-d.cx*Math.sin(a);return{x0:ox-hx,x1:ox+hx,z0:oz-hz,z1:oz+hz}}
 function outBad(o,x,z){const b=outBox(o,x,z);if(b.x0<TOT.x0-160||b.x1>TOT.x1+160||b.z0<TOT.z0-160||b.z1>TOT.z1+160)return true;
